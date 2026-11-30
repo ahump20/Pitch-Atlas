@@ -21,10 +21,12 @@ export function HeroCase({ featured }: { featured: PitchAtlasEntry }) {
       className="v2-stage v2-tooth archive-case relative overflow-hidden"
       style={{ '--c3': accent.c3 } as React.CSSProperties}
     >
+      {/* Phones keep the atmosphere quiet (0.12) so the tan emphasis holds
+          contrast at first paint; desktop can carry the fuller 0.3 blend. */}
       <PresentationBackdrop
         asset={PRESENTATION_MEDIA.homeThreadAtmosphere}
         eager
-        className="archive-case-atmosphere opacity-[0.22] mix-blend-screen md:opacity-[0.3]"
+        className="archive-case-atmosphere opacity-[0.12] mix-blend-screen md:opacity-[0.3]"
       />
       <div className="archive-case-light" aria-hidden="true" />
       {/* Phones lead with the read and primary action; the specimen follows.

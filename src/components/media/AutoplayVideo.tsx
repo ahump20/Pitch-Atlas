@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, type CSSProperties } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import type { GripClip } from '../../data/grips'
 import { useAutoplayGuard } from '../../hooks/useAutoplayGuard'
 import { useMotionPref } from '../refractor/material/motionPref'
@@ -60,6 +60,11 @@ export function AutoplayVideo({
 }) {
   const { ref, blocked, play, pause } = useAutoplayGuard<HTMLVideoElement>()
   const observerRef = useRef<IntersectionObserver | null>(null)
+  // A decode failure unmounts the video outright: a mounted <video> with dead
+  // sources holds a black frame over the poster beneath it, and the poster's
+  // own fallback chain (GripClip) is the guaranteed first frame. The render
+  // callback is the same poster path the autoplay-refused case already uses.
+  const [errored, setErrored] = useState(false)
   // The site's Pause holds every loop as well as the cards' turn. The observer says
   // whether the clip is on screen; the visitor's preference says whether it may move.
   const motion = useMotionPref()
@@ -122,7 +127,7 @@ export function AutoplayVideo({
   // Tear the observer down on unmount.
   useEffect(() => () => observerRef.current?.disconnect(), [])
 
-  if (blocked) return <>{render(true)}</>
+  if (blocked || errored) return <>{render(true)}</>
 
   return (
     <video
@@ -138,8 +143,12 @@ export function AutoplayVideo({
       aria-hidden={decorative || undefined}
       onLoadedMetadata={(e) => seekToStart(e.currentTarget)}
       onLoadedData={onSettled}
-      // a decode failure reveals the poster instead of holding the stage dark
-      onError={onSettled}
+      // a decode failure unmounts the video (see above) instead of holding the
+      // stage dark; onSettled still fires so the poster fade can complete
+      onError={() => {
+        setErrored(true)
+        onSettled()
+      }}
     >
       {/* mp4 first: for these encodes the H.264 files are smaller than the WebM,
           and browsers take the first source they support */}

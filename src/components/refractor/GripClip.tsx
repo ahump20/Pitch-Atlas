@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import type { GripClip as GripClipData } from '../../data/grips'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { AutoplayVideo } from '../media/AutoplayVideo'
@@ -53,6 +53,17 @@ export function GripClip({
     ...sourceOverride,
     start: start ?? (sourceOverride ? undefined : clip.start),
   }
+  // Poster fallback chain: the curated still first, then the library clip's own
+  // poster, then the brand seal — so a missing file never leaves a dark window.
+  // The warm .rfx-grip stage behind it is the final floor when even the seal
+  // fails. The seal is a first-party brand mark, not a photo of a player.
+  const posterCandidates = useMemo(
+    () => [...new Set([composedClip.poster, clip.poster, '/brand/seal-128.webp'])],
+    [composedClip.poster, clip.poster],
+  )
+  const [posterIndex, setPosterIndex] = useState(0)
+  const posterSrc = posterCandidates[posterIndex] ?? '/brand/seal-128.webp'
+  const showingSeal = posterSrc === '/brand/seal-128.webp'
   const mediaClass = mediaClassName ? ` ${mediaClassName}` : ''
   // the library clip's own focus point; a curated override is a different cut with
   // its own framing (its route's class), so the library's point does not carry over
@@ -60,8 +71,8 @@ export function GripClip({
 
   const poster = (
     <img
-      className={`rfx-grip-img rfx-grip-poster media-fade${posterLoaded ? ' is-loaded' : ''}${mediaClass}`}
-      src={composedClip.poster}
+      className={`rfx-grip-img rfx-grip-poster media-fade${posterLoaded ? ' is-loaded' : ''}${showingSeal ? ' is-seal' : ''}${mediaClass}`}
+      src={posterSrc}
       alt={composedClip.alt}
       style={framing}
       // Hero clips paint their poster eagerly at high priority (the LCP element);
@@ -75,6 +86,9 @@ export function GripClip({
         if (el?.complete && el.naturalWidth > 0) setPosterLoaded(true)
       }}
       onLoad={() => setPosterLoaded(true)}
+      // a missing still steps down the chain instead of holding the window dark;
+      // the last candidate (the seal) stays put, so a failed seal can't loop
+      onError={() => setPosterIndex((i) => Math.min(i + 1, posterCandidates.length - 1))}
     />
   )
 
