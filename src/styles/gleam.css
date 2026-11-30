@@ -21,6 +21,13 @@
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   mask-composite: exclude;
 }
+/* The chrome CTA's own stacking: the ring (::before) and the specular wash
+   (::after, defined in index.css) both sit behind the label. isolation on the
+   button is what lets their negative z-indexes resolve against the button
+   itself instead of the page — without it, a failed mask or wash can still
+   paint over the text. */
+.v2-cta { isolation: isolate; }
+.v2-cta::after { z-index: -1; }
 @keyframes archive-word-light { 0% { transform: translateX(-100%); opacity: 0; } 20% { opacity: .7; } 80% { opacity: .7; } 100% { transform: translateX(100%); opacity: 0; } }
 @keyframes archive-edge-light { from { background-position: 100% 50%; } to { background-position: 0% 50%; } }
 @keyframes archive-rim-light { 0% { opacity: .2; } 45% { opacity: .85; } 100% { opacity: .46; } }

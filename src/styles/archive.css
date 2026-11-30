@@ -47,6 +47,14 @@
   pointer-events: none; position: absolute; z-index: 0; inset: -24px;
   background: radial-gradient(ellipse at 77% 24%, #c1976630, transparent 48%), linear-gradient(112deg, #050505e6 34%, #05050599 52%, transparent 72%);
 }
+/* Warm specimen stage: the grip window is never a black void, even before the
+   poster arrives or when every poster fallback fails. Lives here with the
+   archive's material rather than in index.css; index.css sets the window's
+   geometry only, no background, so there is no conflict. */
+.rfx-grip { background: radial-gradient(120% 100% at 50% 40%, #2e241a, #1d1610); }
+/* Last-resort poster: the brand seal, contained on the warm stage rather
+   than cover-cropped. Only used when every photographic poster fails. */
+.rfx-grip-img.is-seal { object-fit: contain; transform: scale(.6); filter: none; }
 .archive-case-footer {
   position: absolute; inset: auto clamp(24px, 5vw, 80px) 22px;
   display: flex; justify-content: space-between; gap: 20px;
