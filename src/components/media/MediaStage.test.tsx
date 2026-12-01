@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { MediaStage } from './MediaStage'
 import { autoplayDecision, clipPlays } from './autoplayDecision'
 import { gripEntryFor } from '../../data/grips'
@@ -41,6 +41,27 @@ describe('MediaStage', () => {
     expect(img).toHaveAttribute('src', clip.poster)
     // reduced motion never mounts the clip at all
     expect(screen.queryByLabelText(clip.alt)).toBeNull()
+  })
+
+  it('restarts the settle fade for a new clip', () => {
+    const otherClip = {
+      ...clip,
+      mp4: '/grips/two-seam-grip.mp4',
+      webm: '/grips/two-seam-grip.webm',
+      poster: '/grips/two-seam-grip-poster.webp',
+      alt: "A looping close-up of Austin's two-seam grip",
+      start: 0.6,
+    }
+    const { rerender } = render(<MediaStage clip={clip} />)
+    const video = screen.getByLabelText(clip.alt)
+    fireEvent.loadedData(video)
+    expect(video).toHaveClass('is-loaded')
+
+    rerender(<MediaStage clip={otherClip} />)
+    const next = screen.getByLabelText(otherClip.alt)
+    expect(next).not.toHaveClass('is-loaded')
+    expect(next).toHaveAttribute('poster', otherClip.poster)
+    expect(next.querySelector('source[type="video/mp4"]')).toHaveAttribute('src', otherClip.mp4)
   })
 })
 

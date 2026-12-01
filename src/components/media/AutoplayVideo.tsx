@@ -58,13 +58,29 @@ export function AutoplayVideo({
   /** When autoplay is refused, the parent renders its poster fallback instead. */
   render: (blocked: boolean) => React.ReactNode
 }) {
-  const { ref, blocked, play, pause } = useAutoplayGuard<HTMLVideoElement>()
+  // Media identity: mp4/webm/poster/in-point together name one clip. The
+  // hero reuses this instance across slug changes (ChapterHero has no key
+  // and pitch/:slug keeps the page mounted), so every piece of per-clip
+  // state below follows this identity — a failure or refusal for the old
+  // clip must never gate the new one. Keying the <video> on it also remounts
+  // the element for a new clip, so the browser runs resource selection
+  // again: swapping <source> srcs in place does not reload a <video>.
+  const clipId = `${clip.mp4}\n${clip.webm}\n${clip.poster}\n${clip.start ?? ''}`
+  const { ref, blocked, play, pause } = useAutoplayGuard<HTMLVideoElement>(clipId)
   const observerRef = useRef<IntersectionObserver | null>(null)
   // A decode failure unmounts the video outright: a mounted <video> with dead
   // sources holds a black frame over the poster beneath it, and the poster's
   // own fallback chain (GripClip) is the guaranteed first frame. The render
   // callback is the same poster path the autoplay-refused case already uses.
   const [errored, setErrored] = useState(false)
+  // Reset during render, not in an effect, so the first commit for the new
+  // clip already mounts its video instead of holding the old poster for a
+  // frame. (The guard clears its own `blocked` the same way, on clipId.)
+  const [prevClipId, setPrevClipId] = useState(clipId)
+  if (prevClipId !== clipId) {
+    setPrevClipId(clipId)
+    setErrored(false)
+  }
   // The site's Pause holds every loop as well as the cards' turn. The observer says
   // whether the clip is on screen; the visitor's preference says whether it may move.
   const motion = useMotionPref()
@@ -131,6 +147,7 @@ export function AutoplayVideo({
 
   return (
     <video
+      key={clipId}
       ref={attach}
       className={className}
       style={style}

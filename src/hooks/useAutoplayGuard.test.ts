@@ -37,4 +37,22 @@ describe('useAutoplayGuard', () => {
     // the visitor's Pause (or the clip leaving the screen), not a refusal
     expect(await playWith('AbortError')).toBe(false)
   })
+
+  it('clears a refusal when the clip changes, so the new clip gets its own play attempt', async () => {
+    // The hero reuses the guard across slug changes: a Low Power Mode
+    // refusal for one clip must not keep the next clip on its poster. The
+    // new clip's play attempt is what re-proves (or re-refuses) autoplay.
+    vi.stubEnv('MODE', 'production')
+    const { result, rerender } = renderHook(
+      ({ mediaKey }: { mediaKey: string }) => useAutoplayGuard<HTMLVideoElement>(mediaKey),
+      { initialProps: { mediaKey: 'four-seam-grip.mp4' } },
+    )
+    result.current.ref.current = videoAnswering('NotAllowedError')
+    await act(async () => {
+      result.current.play()
+    })
+    expect(result.current.blocked).toBe(true)
+    rerender({ mediaKey: 'two-seam-grip.mp4' })
+    expect(result.current.blocked).toBe(false)
+  })
 })

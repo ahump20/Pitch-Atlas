@@ -223,6 +223,15 @@ export function GripMotion({
   const reduced = useReducedMotion()
   // media settle: the window fades up when the first real frame lands
   const [settled, setSettled] = useState(false)
+  // A reused window keeps `settled` from the old clip, so a new clip would
+  // show already-faded before its first frame. Restart it on clip change;
+  // the video's onLoadedData (or the poster's onLoad) sets it again.
+  const mediaId = `${clip.mp4}\n${clip.webm}\n${clip.poster}\n${clip.start ?? ''}`
+  const [prevMediaId, setPrevMediaId] = useState(mediaId)
+  if (prevMediaId !== mediaId) {
+    setPrevMediaId(mediaId)
+    setSettled(false)
+  }
   const mediaClass = `media-fade h-full w-full object-cover ${settled ? 'is-loaded' : ''}`
   return (
     <figure className={`overflow-hidden rounded-[14px] border border-cyan/25 bg-[#0B0805] ${className}`}>

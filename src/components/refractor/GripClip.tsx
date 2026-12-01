@@ -64,6 +64,21 @@ export function GripClip({
   const [posterIndex, setPosterIndex] = useState(0)
   const posterSrc = posterCandidates[posterIndex] ?? '/brand/seal-128.webp'
   const showingSeal = posterSrc === '/brand/seal-128.webp'
+  // Media identity: the composed files (override included) plus the library
+  // poster behind them. The hero reuses this instance across slug changes,
+  // so the poster chain, the poster fade and the video fade all restart for
+  // a new clip — otherwise a chain that had stepped down to the seal keeps
+  // showing the seal for the next pitch, and both fades arrive already
+  // "loaded" before the new media has painted. Reset during render so the
+  // first commit for the new clip already shows its own poster, un-faded.
+  const mediaId = `${composedClip.mp4}\n${composedClip.webm}\n${composedClip.poster}\n${clip.poster}\n${composedClip.start ?? ''}`
+  const [prevMediaId, setPrevMediaId] = useState(mediaId)
+  if (prevMediaId !== mediaId) {
+    setPrevMediaId(mediaId)
+    setPosterIndex(0)
+    setPosterLoaded(false)
+    setSettled(false)
+  }
   const mediaClass = mediaClassName ? ` ${mediaClassName}` : ''
   // the library clip's own focus point; a curated override is a different cut with
   // its own framing (its route's class), so the library's point does not carry over
