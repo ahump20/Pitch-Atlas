@@ -42,6 +42,16 @@ export function MediaStage({
   const reduced = useReducedMotion()
   // media settle: the stage fades up on the first real frame, never snapping in
   const [settled, setSettled] = useState(false)
+  // Same sticky-state class as GripClip: a reused stage keeps `settled` from
+  // the old clip, so the new clip's fade is already "loaded" before its
+  // first frame. Restart it when the clip changes; the poster's onLoad (or
+  // the video's onLoadedData) sets it again for the new media.
+  const mediaId = `${clip.mp4}\n${clip.webm}\n${clip.poster}\n${clip.start ?? ''}`
+  const [prevMediaId, setPrevMediaId] = useState(mediaId)
+  if (prevMediaId !== mediaId) {
+    setPrevMediaId(mediaId)
+    setSettled(false)
+  }
   const mediaClass = `pa-stage-media media-fade${settled ? ' is-loaded' : ''}`
 
   const poster = (

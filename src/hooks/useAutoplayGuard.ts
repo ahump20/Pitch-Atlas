@@ -22,9 +22,21 @@ import { useCallback, useRef, useState } from 'react'
       visitor's Pause, or the clip leaving the screen, not a refusal: it must not
       swap the clip for its poster, or Resume would have nothing left to play.
 */
-export function useAutoplayGuard<T extends HTMLVideoElement>() {
+export function useAutoplayGuard<T extends HTMLVideoElement>(mediaKey?: string) {
   const ref = useRef<T | null>(null)
   const [blocked, setBlocked] = useState(false)
+  // A refusal belongs to one clip, not the instance. The chapter hero reuses
+  // this hook across slug changes, so a Low Power Mode refusal for the old
+  // clip must not keep the new clip on its poster: the new clip gets its own
+  // play attempt, and a success clears this again. Reset during render (the
+  // documented "adjust state when props change" pattern) so the first commit
+  // for the new clip already mounts its video — no stale-poster frame.
+  // Callers that pass no key (existing tests) are unaffected.
+  const [prevMediaKey, setPrevMediaKey] = useState(mediaKey)
+  if (prevMediaKey !== mediaKey) {
+    setPrevMediaKey(mediaKey)
+    setBlocked(false)
+  }
 
   const play = useCallback(() => {
     if (import.meta.env.MODE === 'test') return

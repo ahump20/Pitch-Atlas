@@ -619,7 +619,10 @@ export function PitchChapter() {
           ]}
         />
       </div>
-      <ChapterHero entry={entry} />
+      {/* Remount the hero per chapter, as GripStudy below already does: the
+          belt-and-braces half of the media-identity fix, so no hero state
+          of any kind survives a slug change. */}
+      <ChapterHero key={entry.display.slug} entry={entry} />
       <ChapterSections sections={[{ id: 'grip-lab', label: 'Grip' }, { id: 'variants', label: 'Variants' }, { id: 'lessons', label: 'Lessons' }, { id: 'discussion', label: 'Discussion' }, { id: 'sources', label: 'Sources' }]} />
       <CompareButton slug={entry.display.slug} className="study-compare-entry" />
       <GripStudy key={entry.display.slug} entry={entry} accentColor={accentColor} />

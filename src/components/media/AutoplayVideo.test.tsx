@@ -1,4 +1,4 @@
-import { act, render } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { gripEntryFor } from '../../data/grips'
 import { setMotionPref } from '../refractor/material/motionPref'
@@ -20,6 +20,16 @@ vi.mock('../../hooks/useAutoplayGuard', async () => {
 
 const clip = gripEntryFor('four-seam')?.clip
 if (!clip) throw new Error('four-seam grip clip missing from the library')
+
+// A second, distinct clip: same shape as the library record, different files.
+const otherClip = {
+  ...clip,
+  mp4: '/grips/two-seam-grip.mp4',
+  webm: '/grips/two-seam-grip.webm',
+  poster: '/grips/two-seam-grip-poster.webp',
+  alt: "A looping close-up of Austin's two-seam grip",
+  start: 0.6,
+}
 
 afterEach(() => {
   act(() => setMotionPref('live'))
@@ -54,5 +64,50 @@ describe('the visitor’s Pause on a looping clip', () => {
     render(<GripMotion clip={clip} />)
     expect(guard.play).not.toHaveBeenCalled()
     expect(guard.pause).toHaveBeenCalled()
+  })
+})
+
+describe('a decode error belongs to one clip (PR #287 review r4738035068)', () => {
+  const videoFor = (c: typeof clip, onSettled: () => void) => (
+    <AutoplayVideo clip={c} className="rfx-grip-img" onSettled={onSettled} render={() => <p>poster fallback</p>} />
+  )
+
+  it('mounts the new clip after the old one failed to decode', () => {
+    const onSettled = vi.fn()
+    const { rerender } = render(videoFor(clip, onSettled))
+    const video = screen.getByLabelText(clip.alt)
+    fireEvent.error(video)
+    expect(onSettled).toHaveBeenCalled()
+    // the failed clip is on its poster fallback, with no video mounted
+    expect(screen.getByText('poster fallback')).toBeInTheDocument()
+    expect(screen.queryByLabelText(clip.alt)).toBeNull()
+
+    rerender(videoFor(otherClip, onSettled))
+    const next = screen.getByLabelText(otherClip.alt)
+    expect(next.tagName).toBe('VIDEO')
+    expect(next).toHaveAttribute('poster', otherClip.poster)
+    expect(next.querySelector('source[type="video/mp4"]')).toHaveAttribute('src', otherClip.mp4)
+    expect(next.querySelector('source[type="video/webm"]')).toHaveAttribute('src', otherClip.webm)
+    expect(screen.queryByText('poster fallback')).toBeNull()
+  })
+
+  it('remounts the video element for a new clip, so the browser loads the new sources', () => {
+    // Swapping <source> srcs in place does not reload a <video>; only a
+    // fresh element runs resource selection for the new clip.
+    const { rerender } = render(videoFor(clip, () => {}))
+    const first = screen.getByLabelText(clip.alt)
+    rerender(videoFor(otherClip, () => {}))
+    const next = screen.getByLabelText(otherClip.alt)
+    expect(next).not.toBe(first)
+    expect(next.querySelector('source[type="video/mp4"]')).toHaveAttribute('src', otherClip.mp4)
+  })
+
+  it('still falls back to the poster when the new clip fails too', () => {
+    const { rerender } = render(videoFor(clip, () => {}))
+    fireEvent.error(screen.getByLabelText(clip.alt))
+    rerender(videoFor(otherClip, () => {}))
+    fireEvent.error(screen.getByLabelText(otherClip.alt))
+    expect(screen.getByText('poster fallback')).toBeInTheDocument()
+    expect(screen.queryByLabelText(otherClip.alt)).toBeNull()
   })
 })

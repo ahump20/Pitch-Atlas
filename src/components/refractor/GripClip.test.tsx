@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import { AUSTIN_GRIPS, gripEntryFor } from '../../data/grips'
@@ -8,6 +8,15 @@ import { GripClip } from './GripClip'
 
 const clip = gripEntryFor('four-seam')?.clip
 if (!clip) throw new Error('four-seam grip clip missing from the library')
+
+const otherClip = {
+  ...clip,
+  mp4: '/grips/two-seam-grip.mp4',
+  webm: '/grips/two-seam-grip.webm',
+  poster: '/grips/two-seam-grip-poster.webp',
+  alt: "A looping close-up of Austin's two-seam grip",
+  start: 0.6,
+}
 
 describe('GripClip presentation composition', () => {
   it('can play a curated home reveal once while keeping a matched poster', () => {
@@ -66,6 +75,42 @@ describe('GripClip framing', () => {
         expect(v).toBeLessThan(100)
       }
     }
+  })
+})
+
+describe('GripClip media state follows the clip', () => {
+  it('restarts the poster chain, the poster fade and the video fade for a new clip', () => {
+    const { rerender } = render(<GripClip clip={clip} />)
+    const poster = screen.getByAltText(clip.alt)
+    fireEvent.load(poster)
+    expect(poster).toHaveClass('is-loaded')
+    // the poster's file is missing: the chain steps down to the brand seal
+    fireEvent.error(poster)
+    expect(poster).toHaveAttribute('src', '/brand/seal-128.webp')
+    const video = screen.getByLabelText(clip.alt)
+    fireEvent.loadedData(video)
+    expect(video).toHaveClass('is-loaded')
+
+    rerender(<GripClip clip={otherClip} />)
+    // the new clip starts from the top of its own poster chain, unfaded,
+    // with its own video — not the old clip's seal and settled fades
+    const nextPoster = screen.getByAltText(otherClip.alt)
+    expect(nextPoster).toHaveAttribute('src', otherClip.poster)
+    expect(nextPoster).not.toHaveClass('is-loaded')
+    const nextVideo = screen.getByLabelText(otherClip.alt)
+    expect(nextVideo).not.toHaveClass('is-loaded')
+    expect(nextVideo.querySelector('source[type="video/mp4"]')).toHaveAttribute('src', otherClip.mp4)
+  })
+
+  it('still steps down the chain when the new clip’s poster is missing too', () => {
+    const { rerender } = render(<GripClip clip={clip} />)
+    fireEvent.error(screen.getByAltText(clip.alt))
+    expect(screen.getByAltText(clip.alt)).toHaveAttribute('src', '/brand/seal-128.webp')
+    rerender(<GripClip clip={otherClip} />)
+    const nextPoster = screen.getByAltText(otherClip.alt)
+    expect(nextPoster).toHaveAttribute('src', otherClip.poster)
+    fireEvent.error(nextPoster)
+    expect(nextPoster).toHaveAttribute('src', '/brand/seal-128.webp')
   })
 })
 
