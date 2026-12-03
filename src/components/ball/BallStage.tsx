@@ -59,10 +59,11 @@ export function BallStage({
   const webgl = useWebGLSupport()
   const reduced = useReducedMotion()
   // Card previews keep their schematic until the visitor approaches them.
-  // Once drawn, a model remains mounted so leaving the viewport only pauses it.
+  // Keep an initialized scene mounted so it can receive context restoration.
   const { ref, inView } = useInView<HTMLDivElement>('160px', { initiallyVisible: interactive })
+  const [showScene, setShowScene] = useState(false)
+  if (webgl && !showScene && (interactive || inView)) setShowScene(true)
   const [ready, setReady] = useState(false)
-  const showScene = interactive || inView || ready
   // three.js takes a lost context without throwing, so no boundary sees it: show the
   // schematic, and build the scene afresh once the browser hands the context back
   const [build, setBuild] = useState(0)

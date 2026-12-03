@@ -102,11 +102,11 @@ jobs:
         if: steps.node_app.outputs.present == 'true'
         run: npm run build
 
-      - name: Install Playwright Chromium and WebKit
+      - name: Install Playwright Chromium
         if: steps.node_app.outputs.present == 'true'
-        run: npx playwright install --with-deps --only-shell chromium webkit
+        run: npx playwright install --with-deps --only-shell chromium
 
-      - name: Browser acceptance on local preview
+      - name: Browser smoke test local preview
         if: steps.node_app.outputs.present == 'true'
         shell: bash
         run: |
@@ -125,16 +125,7 @@ jobs:
           done
 
           test -s /tmp/pitch-atlas-preview-home.html || (echo "Local preview did not serve /" && exit 1)
-          npm run test:archive:webkit -- http://127.0.0.1:4173
           npm run test:preview:browser -- http://127.0.0.1:4173
-
-      - name: Upload WebKit hero evidence
-        if: ${{ !cancelled() && steps.node_app.outputs.present == 'true' }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: pitch-atlas-webkit-hero
-          path: /tmp/pitch-archive-webkit-evidence
-          if-no-files-found: ignore
 
       - name: Resolve hosted deploy preview
         id: hosted_preview
@@ -148,3 +139,56 @@ jobs:
         env:
           PREVIEW_URL: ${{ steps.hosted_preview.outputs.url }}
         run: npm run test:preview:browser -- "$PREVIEW_URL"
+
+  webkit:
+    name: WebKit hero acceptance
+    runs-on: macos-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Install Playwright WebKit
+        run: npx playwright install webkit
+
+      - name: Run WebKit hero acceptance
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          npm run preview -- --host 127.0.0.1 --strictPort > /tmp/pitch-atlas-preview.log 2>&1 &
+          preview_pid=$!
+          trap 'kill "$preview_pid" 2>/dev/null || true; cat /tmp/pitch-atlas-preview.log' EXIT
+
+          for _ in {1..30}; do
+            if curl --fail --silent --show-error --max-time 5 \
+              http://127.0.0.1:4173/ > /tmp/pitch-atlas-preview-home.html; then
+              break
+            fi
+            sleep 1
+          done
+
+          test -s /tmp/pitch-atlas-preview-home.html || (echo "Local preview did not serve /" && exit 1)
+          npm run test:archive:webkit -- http://127.0.0.1:4173
+
+      - name: Upload WebKit hero evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: pitch-atlas-webkit-hero
+          path: /tmp/pitch-archive-webkit-evidence
+          if-no-files-found: ignore

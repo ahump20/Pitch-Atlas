@@ -141,6 +141,11 @@
   .archive-case .archive-case-card, .archive-case .archive-case-atmosphere, .archive-case-light, .archive-seam-model { animation: none; transition: none; transform: none; }
 }
 
+/* The first screen on touch devices stays visible even if animation stalls. */
+@media (pointer: coarse) {
+  #case .v2-enter { animation: none; }
+}
+
 /* Bound reading surfaces use charcoal ink stock; warm ivory stays in the type. */
 .archive-paper {
   --color-ink: #eee9df; --color-ink-2: #cec4b8; --color-ink-3: #bfb09f;

@@ -70,6 +70,10 @@ async function playingClip(stage, source) {
     inline: true,
   })
   await expect(video).toHaveCSS('opacity', '1')
+  const frameTime = await video.evaluate(el => el.currentTime)
+  await expect.poll(() => video.evaluate((el, start) =>
+    el.ended || (!el.paused && Math.abs(el.currentTime - start) > 0.04), frameTime,
+  ), { message: 'The clip plays beyond its initial seek' }).toBe(true)
   return video
 }
 
@@ -182,6 +186,9 @@ try {
     await page.route(curatedMotion, route => route.abort('failed'))
     await openPage(page)
     await loadedPoster(page.locator('#case .rfx-grip'), curatedPoster)
+    for (const layer of await page.locator('#case .v2-enter').all()) {
+      await expect(layer).toHaveCSS('animation-name', 'none')
+    }
     await capture(page, 'iphone-prerendered-poster')
   })
 
@@ -332,11 +339,7 @@ try {
     expect(await page.evaluate(() => performance.timeOrigin), 'Chapter switch stays in the same document').toBe(timeOrigin)
     await stage.scrollIntoViewIfNeeded()
     await loadedPoster(stage, twoSeamPoster)
-    const video = await playingClip(stage, /\/grips\/two-seam-grip\.(mp4|webm)$/)
-    const firstTime = await video.evaluate(el => el.currentTime)
-    await expect.poll(() => video.evaluate((el, start) =>
-      !el.paused && Math.abs(el.currentTime - start) > 0.04, firstTime,
-    ), { message: 'The second clip plays beyond its initial seek' }).toBe(true)
+    await playingClip(stage, /\/grips\/two-seam-grip\.(mp4|webm)$/)
     await capture(page, 'iphone-chapter-clip-switch')
   })
 } finally {
