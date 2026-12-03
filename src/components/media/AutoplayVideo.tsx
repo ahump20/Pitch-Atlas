@@ -155,7 +155,7 @@ export function AutoplayVideo({
       muted
       loop={loop}
       playsInline
-      preload={priority ? 'auto' : 'metadata'}
+      preload={priority ? 'auto' : 'none'}
       aria-label={decorative ? undefined : clip.alt}
       aria-hidden={decorative || undefined}
       onLoadedMetadata={(e) => seekToStart(e.currentTarget)}

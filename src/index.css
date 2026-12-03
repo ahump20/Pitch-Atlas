@@ -2970,6 +2970,10 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--ctl-accent); }
   /* a validation message lands with one short settle-shake, then stands still */
   .shake-in { animation: shake-settle 0.26s ease-out; }
 }
+/* Keep the phone's grain as a static texture instead of blending every scroll frame. */
+@media (pointer: coarse) {
+  .grain-overlay { animation: none; mix-blend-mode: normal; }
+}
 /* ── the material pass: per-surface finish. Real card stock is not one
    texture — cream stock carries a linen emboss, the coal table wears felt,
    and the woven check earns a place outside the card face. All of it is a
@@ -3126,6 +3130,17 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--ctl-accent); }
   @keyframes masthead-edge {
     from { opacity: .35; }
     to { opacity: .8; }
+  }
+
+  /* Phone scrolling should not resample the moving page behind the sticky bar. */
+  @media (pointer: coarse) {
+    .masthead-glass {
+      background: var(--color-void, #070509);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      animation: none;
+    }
+    .masthead-glass::after { animation: none; }
   }
 
   /* ── 10 · floating overlays get the refractive frosted treatment ──
@@ -3682,7 +3697,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--ctl-accent); }
    (so it can't pause on a hidden tab). Reduced-motion / no-support / prerender all
    render the rest state, which is fully visible. */
 @supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
+  @media (prefers-reduced-motion: no-preference) and (pointer: fine) {
     /* the wall dealt in, one cell a beat after the last; backwards fill (not both)
        so the settled rest state never out-ranks the hover lift above. */
     .v2-mount { animation: v2-mount-deal linear backwards; animation-timeline: view(); animation-range: entry calc(2% + var(--i, 0) * 3%) cover 30%; }

@@ -141,6 +141,11 @@
   .archive-case .archive-case-card, .archive-case .archive-case-atmosphere, .archive-case-light, .archive-seam-model { animation: none; transition: none; transform: none; }
 }
 
+/* The first screen on touch devices stays visible even if animation stalls. */
+@media (pointer: coarse) {
+  #case .v2-enter { animation: none; }
+}
+
 /* Bound reading surfaces use charcoal ink stock; warm ivory stays in the type. */
 .archive-paper {
   --color-ink: #eee9df; --color-ink-2: #cec4b8; --color-ink-3: #bfb09f;
@@ -195,10 +200,20 @@ html:has(.compare-tray) { scroll-padding-bottom: 150px; }
   @media (hover:hover) { .v2-mount:hover .v2-flip { translate:0 -4px; } }
 }
 .v2-face:not(.v2-face-back) .rfx-strip { padding-left:14px; }
+/* Keep the card faces painted as they scroll in on touch screens. The
+   visitor-triggered Source/Card flip still has its own transition. */
 @supports (animation-timeline:view()) {
-  @media (prefers-reduced-motion:no-preference) {
+  @media (prefers-reduced-motion:no-preference) and (pointer:fine) {
     .v2-mount .v2-flip { animation:v2-mount-deal linear backwards; animation-timeline:view(); animation-range:entry 2% cover 30%; }
   }
+}
+
+/* Touch cards swap faces directly. Explicitly hide the inactive face because
+   WebKit can paint its composited children through backface-visibility. */
+@media (pointer: coarse) {
+  .v2-flip-inner { transform-style: flat; }
+  .v2-flip.is-flipped .v2-flip-inner, .v2-face-back { transform: none; }
+  .v2-flip .v2-face[aria-hidden='true'] { visibility: hidden; }
 }
 
 /* Plate 273. The chapter tick is Muybridge's pitcher, one phase of the delivery

@@ -53,16 +53,8 @@ function postBuildArtifacts(): Plugin {
         )
       }
 
-      // Strip the 3D-vendor modulepreload hints from every prerendered page.
-      // Rolldown bakes <link rel="modulepreload"> for the three-core / react-three
-      // chunks into the entry <head>, and the SSG prerender copies that head onto
-      // all ~106 routes — so text routes (sources, about, privacy, learn) eagerly
-      // fetch ~1.1 MB of 3D vendor they never execute. Those chunks are lazy
-      // (BallScene's dynamic import), gated by WebGL + in-view, already dropped from
-      // the SW precache, and HTTP-cached a year by _headers; on the ball routes they
-      // now load on demand a beat later, with no effect on first paint (the ball is
-      // never the LCP). Net: text routes stop downloading the 3D bundle. rolldown-
-      // runtime and per-route chunk preloads are untouched.
+      // Keep 3D vendor preloads out of the shared prerendered head. The chunk
+      // split and viewport-gated scene mounts keep the imports on demand.
       const stripThreePreload = (html: string) =>
         html.replace(/<link\b[^>]*\bmodulepreload\b[^>]*>/g, (tag) =>
           /(?:three-core|react-three|three-support)-[\w-]*\.js/.test(tag) ? '' : tag,
@@ -129,6 +121,7 @@ export default defineConfig({
           '**/three-core-*.js',
           '**/react-three-*.js',
           '**/three-support-*.js',
+          '**/{AlignedSeamScene,BallScene,FlightLabScene,Studio}-*.js',
           // the specimen inspector and its export compositor load only when a card is
           // opened; React.lazy already gives them their own chunk and stylesheet. The
           // WebM encoder library is a chunk of its own, fetched on the first WebM.
@@ -205,7 +198,11 @@ export default defineConfig({
         // keep licence comments (/*! ... */, @license): the hand model's MIT notice
         // has to ship with the site, and so do the dependencies' own
         comments: { legal: true },
+        strictExecutionOrder: true,
         codeSplitting: {
+          // Keep shared dependencies such as React in their automatic chunks.
+          // Otherwise the shell imports React through the lazy 3D vendor.
+          includeDependenciesRecursively: false,
           groups: [
             {
               name: 'three-core',
