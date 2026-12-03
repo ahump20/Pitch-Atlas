@@ -38,11 +38,9 @@ export function GripClip({
   mediaClassName?: string
 }) {
   const reduced = useReducedMotion()
-  // Two independent fades. The poster is the always-present first layer: the real
-  // first frame, painted the instant its bytes arrive so the window is never blank
-  // while the heavier clip decodes. It fades up on its own onLoad. The video, when
-  // motion is allowed, crossfades ABOVE it once its first frame settles — both
-  // layers stacked in the same grid cell (.rfx-grip is display:grid).
+  // The eager primary poster can paint directly from prerendered HTML.
+  // Lazy and fallback posters fade in on load. The video fades over its poster
+  // once a frame is ready.
   const [posterLoaded, setPosterLoaded] = useState(false)
   const [settled, setSettled] = useState(false)
   // An override swaps the file, so the library clip's in-point does NOT carry over:
@@ -79,6 +77,7 @@ export function GripClip({
     setPosterLoaded(false)
     setSettled(false)
   }
+  const fadePoster = !priority || posterIndex > 0
   const mediaClass = mediaClassName ? ` ${mediaClassName}` : ''
   // the library clip's own focus point; a curated override is a different cut with
   // its own framing (its route's class), so the library's point does not carry over
@@ -86,7 +85,7 @@ export function GripClip({
 
   const poster = (
     <img
-      className={`rfx-grip-img rfx-grip-poster media-fade${posterLoaded ? ' is-loaded' : ''}${showingSeal ? ' is-seal' : ''}${mediaClass}`}
+      className={`rfx-grip-img rfx-grip-poster${fadePoster ? ' media-fade' : ''}${posterLoaded ? ' is-loaded' : ''}${showingSeal ? ' is-seal' : ''}${mediaClass}`}
       src={posterSrc}
       alt={composedClip.alt}
       style={framing}

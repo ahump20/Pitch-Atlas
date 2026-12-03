@@ -102,11 +102,11 @@ jobs:
         if: steps.node_app.outputs.present == 'true'
         run: npm run build
 
-      - name: Install Playwright Chromium
+      - name: Install Playwright Chromium and WebKit
         if: steps.node_app.outputs.present == 'true'
-        run: npx playwright install --with-deps --only-shell chromium
+        run: npx playwright install --with-deps --only-shell chromium webkit
 
-      - name: Browser smoke test local preview
+      - name: Browser acceptance on local preview
         if: steps.node_app.outputs.present == 'true'
         shell: bash
         run: |
@@ -125,7 +125,16 @@ jobs:
           done
 
           test -s /tmp/pitch-atlas-preview-home.html || (echo "Local preview did not serve /" && exit 1)
+          npm run test:archive:webkit -- http://127.0.0.1:4173
           npm run test:preview:browser -- http://127.0.0.1:4173
+
+      - name: Upload WebKit hero evidence
+        if: ${{ !cancelled() && steps.node_app.outputs.present == 'true' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: pitch-atlas-webkit-hero
+          path: /tmp/pitch-archive-webkit-evidence
+          if-no-files-found: ignore
 
       - name: Resolve hosted deploy preview
         id: hosted_preview

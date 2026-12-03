@@ -24,7 +24,7 @@ function SeamModel({ fallback }: { fallback: ReactNode }) {
 export function RefractionBridge({ featured }: { featured: PitchAtlasEntry }) {
   const accent = accentForSlug(featured.display.slug)
   const webgl = useWebGLSupport()
-  const { ref, inView } = useInView<HTMLDivElement>('200px')
+  const { ref, inView } = useInView<HTMLDivElement>('200px', { initiallyVisible: false })
   const [view, setView] = useState<'model' | 'diagram'>('model')
   const schematic = <SeamSchematic className="archive-seam-drawing" surface="stage"
     spinAxis={featured.motion.spinAxis} gyro={featured.motion.gyro} showAxis={false}

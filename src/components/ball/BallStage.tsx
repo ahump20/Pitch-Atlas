@@ -58,8 +58,11 @@ export function BallStage({
 }) {
   const webgl = useWebGLSupport()
   const reduced = useReducedMotion()
-  const { ref, inView } = useInView<HTMLDivElement>()
+  // Card previews keep their schematic until the visitor approaches them.
+  // Once drawn, a model remains mounted so leaving the viewport only pauses it.
+  const { ref, inView } = useInView<HTMLDivElement>('160px', { initiallyVisible: interactive })
   const [ready, setReady] = useState(false)
+  const showScene = interactive || inView || ready
   // three.js takes a lost context without throwing, so no boundary sees it: show the
   // schematic, and build the scene afresh once the browser hands the context back
   const [build, setBuild] = useState(0)
@@ -113,33 +116,35 @@ export function BallStage({
       className={`relative ${interactive ? '' : 'pointer-events-none '}${className}`}
     >
       {!ready && <div className="absolute inset-0" data-stage-loading="true">{schematic('h-full w-full')}</div>}
-      <div className="relative h-full w-full" style={{ opacity: ready ? 1 : 0 }}>
-      <SpecimenBoundary key={build} fallback={schematic('h-full w-full')} onFail={() => onDrawn?.(false)}>
-        <Suspense fallback={schematic('h-full w-full')}>
-          <BallScene
-            entry={entry}
-            spin={autoSpin && !reduced}
-            active={inView}
-            grip={grip}
-            view={view}
-            handedness={handedness}
-            vectors={vectors}
-            faceGrip={faceGrip}
-            interactive={interactive}
-            distance={distance}
-            activeContact={activeContact}
-            link={link}
-            linkId={linkId}
-            onReady={() => {
-              // a first frame already on its way when the context went draws nothing
-              if (contextLost.current) return
-              setReady(true)
-              onDrawn?.(true)
-            }}
-          />
-        </Suspense>
-      </SpecimenBoundary>
-      </div>
+      {showScene && (
+        <div className="relative h-full w-full" style={{ opacity: ready ? 1 : 0 }}>
+          <SpecimenBoundary key={build} fallback={schematic('h-full w-full')} onFail={() => onDrawn?.(false)}>
+            <Suspense fallback={schematic('h-full w-full')}>
+              <BallScene
+                entry={entry}
+                spin={autoSpin && !reduced}
+                active={inView}
+                grip={grip}
+                view={view}
+                handedness={handedness}
+                vectors={vectors}
+                faceGrip={faceGrip}
+                interactive={interactive}
+                distance={distance}
+                activeContact={activeContact}
+                link={link}
+                linkId={linkId}
+                onReady={() => {
+                  // a first frame already on its way when the context went draws nothing
+                  if (contextLost.current) return
+                  setReady(true)
+                  onDrawn?.(true)
+                }}
+              />
+            </Suspense>
+          </SpecimenBoundary>
+        </div>
+      )}
     </div>
   )
 }

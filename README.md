@@ -78,6 +78,23 @@ npm run build      # production build to dist/
 npm run preview    # serve the production build
 ```
 
+### WebKit hero acceptance
+
+With the built preview running, install Playwright WebKit and run the hero check.
+
+```bash
+npx playwright install webkit
+npm run test:archive:webkit -- http://127.0.0.1:4173
+```
+
+The check exercises desktop WebKit and an emulated iPhone viewport. It verifies
+hero readability, both hero links, motion and poster recovery, and chapter clip
+switching. It also checks first paint without scripts, deferral of offscreen
+media, and the first sections after scrolling. Screenshots and results go to
+`/tmp/pitch-archive-webkit-evidence`. Set `ARCHIVE_EVIDENCE` to use a different
+directory. The CI run stores the same evidence as a workflow artifact. A
+physical iPhone Safari pass is a separate check.
+
 ## Honesty contract
 
 No fake community posts. No fake adoption counts. No fake verified-pro badges. No hardcoded freshness strings. No unlicensed agency photos of identifiable players, team/league logos, or broadcast footage (real grip photos from clean sources are welcome). No copied instructional prose. No medical, injury, workload, durability, health-outcome, or youth-training claims. No unsourced grip claims. No runtime API dependency for pitch data. No fabricated geometry or physics for a pitch the atlas has not measured. Community content is real, contributor-supplied, source-labeled, and moderated, never seeded with fakes. Unsourced becomes `unverified` or `approximate`.
