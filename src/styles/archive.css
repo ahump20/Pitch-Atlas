@@ -156,29 +156,33 @@
   :is(#case, .archive-discovery, #set) .rfx-card { animation: none; }
   .v2-tooth::after, .v2-mount::before, #case .v2-rim::after { content: none; animation: none; }
   #case .archive-case-card::after { content: none; }
-  #set .pa-atmo { mask-image: none; opacity: .06; }
+  #set .pa-atmo, #case .archive-case-atmosphere,
+  body:has(#case) :is(.field-depth, .field-rules, .grain-overlay) { display: none; }
   #set .v2-flip { perspective: none; }
   #set .v2-face { backface-visibility: visible; }
-  /* Keep the foil ramps and crosshatch without rasterizing two SVG noise
-     filters and a moving blend layer on every card during a fling. */
+  /* Let Safari paint the original foil ramps in one pass. The layered
+     masks, tiled hatching and shadows stay on desktop and in the inspector. */
   :is(#case, .archive-discovery, #set) .rfx-card {
-    --card-grain: none;
+    background: var(--card-foil, var(--foil)) center / 175% 175%;
+    box-shadow: 0 0 0 2px #080604, 0 0 0 3px #ac987296;
     transform-style: flat;
     transform: none;
     rotate: none;
   }
-  :is(#case, .archive-discovery, #set) .rfx-field::after { content: none; animation: none; }
-  #case .archive-case-card, #case .archive-case-atmosphere, #case .archive-case-light,
-  body:has(#case) .field-depth::before, body:has(#case) .field-depth::after,
-  body:has(#case) .field-rules { animation: none; transition: none; }
-  body:has(#case) .grain-overlay { background-image: none; }
-  /* Cache the small reading blocks separately so a fast fling doesn't
-     depend on Safari repainting one long page behind the fixed masthead. */
-  .archive-discovery-heading, .archive-discovery-specimen, .archive-discovery-story,
-  .archive-discovery-routes, .archive-bridge, #set .v2-mount,
-  #set ~ .v2-stage, #main:has(> #case) .archive-media-card, #main:has(> #case) + footer {
-    transform: translateZ(0);
+  :is(#case, .archive-discovery, #set) .rfx-card.is-gold {
+    background: var(--ember) center / 150% 150%;
+    box-shadow: 0 0 0 3px black, 0 0 0 4px #994600;
   }
+  :is(#case, .archive-discovery, #set) :is(.rfx-field, .rfx-card)::before,
+  :is(#case, .archive-discovery, #set) :is(.rfx-field, .rfx-card)::after,
+  .archive-discovery-folio::before { content: none; animation: none; }
+  :is(#case, .archive-discovery, #set) .rfx-field {
+    background: linear-gradient(164deg, color-mix(in srgb, var(--c2) 25%, #0b0805), #090604 60%, #040301);
+    box-shadow: 0 0 0 2px black, 0 0 0 3px var(--card-ring, #967450);
+  }
+  :is(#case, .archive-discovery, #set) .rfx-grip-img { filter: none; }
+  #case .archive-case-card, #case .archive-case-light { animation: none; transition: none; }
+  #main .archive-discovery-folio, #set .v2-mount { box-shadow: none; }
   :is(.archive-discovery, #set) .rfx-grip-poster:not(.is-seal) { opacity: 1; }
   :is(.archive-discovery, #set) .rfx-grip-img { transition: none; }
   :is(#case, .archive-discovery, #set) .rfx-gripchip, #set .v2-flip-btn {

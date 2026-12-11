@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { afterScrollSettles } from '../lib/afterScrollSettles'
 
 /**
  * Tracks whether an element is on screen, so the 3D scene can pause its render
@@ -18,26 +19,14 @@ export function useInView<T extends HTMLElement>(rootMargin = '160px', { initial
     // For deferred 3D previews keep the schematic painted through a fling.
     // Only listen for scroll while a newly intersecting preview is pending.
     const defer = !initiallyVisible && window.matchMedia?.('(pointer: coarse)').matches
-    let timer: number | undefined
-    function cancel() {
-      window.clearTimeout(timer)
-      window.removeEventListener('scroll', schedule)
-    }
-    function schedule() {
-      window.clearTimeout(timer)
-      timer = window.setTimeout(() => {
-        cancel()
-        setInView(true)
-      }, 180)
-    }
+    let cancel: (() => void) | undefined
     const observer = new IntersectionObserver(
       (entries) => {
         const entry = entries.at(-1)
         if (!entry) return
-        cancel()
+        cancel?.()
         if (defer && entry.isIntersecting) {
-          window.addEventListener('scroll', schedule, { passive: true })
-          schedule()
+          cancel = afterScrollSettles(() => setInView(true))
         } else {
           setInView(entry.isIntersecting)
         }
@@ -46,7 +35,7 @@ export function useInView<T extends HTMLElement>(rootMargin = '160px', { initial
     )
     observer.observe(el)
     return () => {
-      cancel()
+      cancel?.()
       observer.disconnect()
     }
   }, [rootMargin, initiallyVisible])

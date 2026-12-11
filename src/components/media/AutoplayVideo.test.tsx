@@ -38,6 +38,41 @@ afterEach(() => {
 })
 
 describe('the visitor’s Pause on a looping clip', () => {
+  it('leaves a skipped touch card on its poster and starts a settled card only once', () => {
+    let notify!: IntersectionObserverCallback
+    vi.stubGlobal('IntersectionObserver', class {
+      constructor(callback: IntersectionObserverCallback) { notify = callback }
+      observe() {}
+      disconnect() {}
+    })
+    vi.stubGlobal('matchMedia', () => ({ matches: true }))
+    vi.useFakeTimers()
+    try {
+      const { unmount } = render(<AutoplayVideo clip={clip} className="rfx-grip-img" onSettled={() => {}} render={() => null} />)
+      const visible = (isIntersecting: boolean) => act(() =>
+        notify([{ isIntersecting } as IntersectionObserverEntry], {} as IntersectionObserver),
+      )
+      visible(true)
+      act(() => { vi.advanceTimersByTime(120) })
+      fireEvent.scroll(window)
+      act(() => { vi.advanceTimersByTime(120) })
+      visible(false)
+      act(() => { vi.advanceTimersByTime(500) })
+      expect(guard.play).not.toHaveBeenCalled()
+      visible(true)
+      act(() => { vi.advanceTimersByTime(500) })
+      expect(guard.play).toHaveBeenCalledTimes(1)
+      visible(false)
+      visible(true)
+      unmount()
+      act(() => { vi.advanceTimersByTime(500) })
+      expect(guard.play).toHaveBeenCalledTimes(1)
+    } finally {
+      vi.useRealTimers()
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('holds a running clip and lets it run again on Resume', () => {
     render(<AutoplayVideo clip={clip} className="rfx-grip-img" onSettled={() => {}} render={() => null} />)
     expect(guard.play).toHaveBeenCalled()
