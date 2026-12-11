@@ -10,7 +10,7 @@ import { useEffect } from 'react'
 */
 export function useSceneTint(): void {
   useEffect(() => {
-    if (typeof IntersectionObserver === 'undefined') return
+    if (typeof IntersectionObserver === 'undefined' || window.matchMedia?.('(pointer: coarse)').matches) return
     const root = document.documentElement
     const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-scene-tint]'))
     if (sections.length === 0) return

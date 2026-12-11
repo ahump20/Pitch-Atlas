@@ -948,7 +948,7 @@
     /* The standard run keeps its refractor rim. Thickness comes from neutral
        stock edges; burnt-orange leather belongs to the signature card below. */
     background:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.3'/%3E%3C/svg%3E"),
+      var(--card-grain, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.3'/%3E%3C/svg%3E")),
       repeating-linear-gradient(57deg, #ffffff24 0 1px, transparent 1px 7px),
       var(--card-foil, var(--foil));
     background-size: 160px 160px, 9px 9px, 300% 300%;
@@ -1006,7 +1006,7 @@
        hatch has to stay near the standard run's weight — dropping it to .05 was
        what made this read as ink on paper: no micro-texture, no surface. */
     background:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.5'/%3E%3C/svg%3E"),
+      var(--card-grain, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.5'/%3E%3C/svg%3E")),
       repeating-linear-gradient(57deg, rgba(255,222,196,.26) 0 1px, transparent 1px 7px),
       repeating-linear-gradient(-57deg, rgba(0,0,0,.46) 0 1px, transparent 1px 8px),
       repeating-linear-gradient(57deg, rgba(0,0,0,.3) 0 1px, transparent 1px 3px),
@@ -1085,7 +1085,7 @@
     /* worn matte: a turbulence pass blended over the warm-black field so the
        card stock reads handled, not printed this morning. CSS-only. */
     background:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)' opacity='0.16'/%3E%3C/svg%3E"),
+      var(--card-grain, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)' opacity='0.16'/%3E%3C/svg%3E")),
       linear-gradient(170deg, color-mix(in srgb, var(--c2,#114A8C) 34%, #0B0805) 0%, #0B0805 52%, #070503 100%);
     background-blend-mode: overlay, normal;
     /* Black → accent hairline → black, fully opaque on the blacks. The window is
@@ -1101,7 +1101,7 @@
   }
   .rfx-card.is-gold .rfx-field {
     background:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)' opacity='0.16'/%3E%3C/svg%3E"),
+      var(--card-grain, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)' opacity='0.16'/%3E%3C/svg%3E")),
       linear-gradient(170deg,#0f0a06,#090604 60%,#040302);
     background-blend-mode: overlay, normal;
     /* the ember 1/1 wears a burnt-orange bezel, not the cyan accent ring */
@@ -1520,7 +1520,7 @@
   .rfx-card.is-hero-specimen { rotate: -.28deg; }
   .rfx-card.is-hero-specimen .rfx-field {
     background:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)' opacity='0.13'/%3E%3C/svg%3E"),
+      var(--card-grain, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)' opacity='0.13'/%3E%3C/svg%3E")),
       linear-gradient(164deg,#171006 0%,#0a0703 54%,#040301 100%);
     background-blend-mode: overlay, normal;
   }
