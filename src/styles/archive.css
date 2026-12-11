@@ -52,6 +52,14 @@
    archive's material rather than in index.css; index.css sets the window's
    geometry only, no background, so there is no conflict. */
 .rfx-grip { background: radial-gradient(120% 100% at 50% 40%, #2e241a, #1d1610); }
+/* Match the primary crop while Safari waits for the external still. Release
+   the inline frame when the image loads or the fallback chain takes over. */
+#case .rfx-grip:has(> .rfx-grip-poster:not(.is-loaded, .media-fade))::before {
+  content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: var(--first-grip, none) center 56% / cover no-repeat;
+  transform: scale(1.02);
+}
+#case video.rfx-grip-img { z-index: 1; }
 /* Last-resort poster: the brand seal, contained on the warm stage rather
    than cover-cropped. Only used when every photographic poster fails. */
 .rfx-grip-img.is-seal { object-fit: contain; transform: scale(.6); filter: none; }
@@ -141,9 +149,22 @@
   .archive-case .archive-case-card, .archive-case .archive-case-atmosphere, .archive-case-light, .archive-seam-model { animation: none; transition: none; transform: none; }
 }
 
-/* The first screen on touch devices stays visible even if animation stalls. */
+/* Keep the touch scroll surface cheap to paint. Long sections used to blend
+   animated noise over every tile while the cards were entering. */
 @media (pointer: coarse) {
-  #case .v2-enter { animation: none; }
+  #case .v2-enter, #case .v2-rim, #case .presentation-parallax,
+  :is(#case, .archive-discovery, #set) .rfx-card { animation: none; }
+  .v2-tooth::after, .v2-mount::before, #case .v2-rim::after { content: none; animation: none; }
+  #case .archive-case-card::after { content: none; }
+  #set .pa-atmo { mask-image: none; opacity: .06; }
+  #set .v2-flip { perspective: none; }
+  #set .v2-face { backface-visibility: visible; }
+  :is(#case, .archive-discovery, #set) .rfx-card { transform-style: flat; }
+  :is(.archive-discovery, #set) .rfx-grip-poster:not(.is-seal) { opacity: 1; }
+  :is(.archive-discovery, #set) .rfx-grip-img { transition: none; }
+  :is(#case, .archive-discovery, #set) .rfx-gripchip, #set .v2-flip-btn {
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
 }
 
 /* Bound reading surfaces use charcoal ink stock; warm ivory stays in the type. */

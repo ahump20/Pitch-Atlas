@@ -15,16 +15,41 @@ export function useInView<T extends HTMLElement>(rootMargin = '160px', { initial
   useEffect(() => {
     const el = ref.current
     if (!el || typeof IntersectionObserver === 'undefined') return
+    // For deferred 3D previews keep the schematic painted through a fling.
+    // Only listen for scroll while a newly intersecting preview is pending.
+    const defer = !initiallyVisible && window.matchMedia?.('(pointer: coarse)').matches
+    let timer: number | undefined
+    function cancel() {
+      window.clearTimeout(timer)
+      window.removeEventListener('scroll', schedule)
+    }
+    function schedule() {
+      window.clearTimeout(timer)
+      timer = window.setTimeout(() => {
+        cancel()
+        setInView(true)
+      }, 180)
+    }
     const observer = new IntersectionObserver(
       (entries) => {
-        const entry = entries[0]
-        if (entry) setInView(entry.isIntersecting)
+        const entry = entries.at(-1)
+        if (!entry) return
+        cancel()
+        if (defer && entry.isIntersecting) {
+          window.addEventListener('scroll', schedule, { passive: true })
+          schedule()
+        } else {
+          setInView(entry.isIntersecting)
+        }
       },
       { rootMargin },
     )
     observer.observe(el)
-    return () => observer.disconnect()
-  }, [rootMargin])
+    return () => {
+      cancel()
+      observer.disconnect()
+    }
+  }, [rootMargin, initiallyVisible])
 
   return { ref, inView }
 }
