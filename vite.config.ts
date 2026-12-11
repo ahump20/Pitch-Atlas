@@ -9,6 +9,7 @@ import path from 'node:path'
 import { copyFile, writeFile, readFile, readdir } from 'node:fs/promises'
 import { renderSitemapXml } from './src/lib/sitemap'
 import { pitchAliasRedirects } from './src/lib/pitch-aliases'
+import { PRESENTATION_MEDIA } from './src/data/media/presentation'
 
 /*
   Post-prerender artifacts. Runs after vite-plugin-react-ssg's closeBundle (plugin
@@ -70,9 +71,15 @@ function postBuildArtifacts(): Plugin {
         )
         return nested.flat()
       }
+      // Ship the first grip with the home document. This style survives the
+      // client replacing the prerendered tree, even on a stalled connection.
+      const poster = PRESENTATION_MEDIA.homeGripStill.variants.desktop.src
+      const still = await readFile(path.join(outDir, poster), 'base64')
+      const firstGrip = `<style>#case .rfx-grip{--first-grip:url(data:image/webp;base64,${still})}</style>`
       for (const file of await walkHtml(outDir)) {
         const html = await readFile(file, 'utf8')
-        const next = stripThreePreload(html)
+        let next = stripThreePreload(html)
+        if (file === path.join(outDir, 'index.html')) next = next.replace('</head>', firstGrip + '</head>')
         if (next !== html) await writeFile(file, next)
       }
     },

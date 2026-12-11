@@ -25,7 +25,6 @@ export function HeroCase({ featured }: { featured: PitchAtlasEntry }) {
           contrast at first paint; desktop can carry the fuller 0.3 blend. */}
       <PresentationBackdrop
         asset={PRESENTATION_MEDIA.homeThreadAtmosphere}
-        eager
         className="archive-case-atmosphere opacity-[0.12] mix-blend-screen md:opacity-[0.3]"
       />
       <div className="archive-case-light" aria-hidden="true" />

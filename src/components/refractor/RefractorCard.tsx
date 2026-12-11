@@ -100,9 +100,13 @@ export function RefractorCard({
   const reduced = useReducedMotion()
   const { ref: viewRef, inView } = useInView<HTMLDivElement>()
   const [foilArmed, setFoilArmed] = useState(false)
+  // Scrolling past a card on a phone should not compile a shader or start a
+  // continuous tilt loop. The CSS foil and the interactive inspector remain.
+  const [touch] = useState(() => typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches)
+  const animateFoil = foil && (!touch || mode === 'inspector')
 
   useAmbientMotion(engine, {
-    active: foil && (ambient ?? mode === 'hero'),
+    active: animateFoil && (ambient ?? mode === 'hero'),
     inView,
     reduced,
     amplitude: ambientAmplitude,
@@ -114,7 +118,7 @@ export function RefractorCard({
   }, [engine, onEngine])
 
   useEffect(() => {
-    if (!foil || foilArmed) return
+    if (!animateFoil || foilArmed) return
     if (inView) {
       const element = viewRef.current
       if (!element) return
@@ -127,7 +131,7 @@ export function RefractorCard({
     }
     const timeout = window.setTimeout(() => setFoilArmed(true), 0)
     return () => window.clearTimeout(timeout)
-  }, [foil, foilArmed, inView, viewRef])
+  }, [animateFoil, foilArmed, inView, viewRef])
 
   const resolvedMaterial = useMemo(
     () => material ?? presetForEntry({ gold, finish: accent.finish }),
@@ -148,7 +152,7 @@ export function RefractorCard({
   } as CSSProperties
 
   // reduced motion still mounts the material: it draws its one rest frame and holds
-  const liveMaterial = foil && webgl && inView && foilArmed
+  const liveMaterial = animateFoil && webgl && inView && foilArmed
 
   const inner = (
     <>

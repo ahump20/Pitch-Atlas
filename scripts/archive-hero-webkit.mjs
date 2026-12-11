@@ -181,6 +181,33 @@ async function failRequests(page, pattern) {
 }
 
 try {
+  await scenario('iphone-slow-grip-network', iphone, async page => {
+    // Without scripts, the React fallback chain cannot hide a missing first frame.
+    const attempts = await failRequests(page, curatedPoster)
+    await failRequests(page, curatedMotion)
+    await page.route('**/assets/*.js', route => route.abort('failed'))
+    await openPage(page)
+    const grip = page.locator('#case .rfx-grip')
+    await expect.poll(attempts).toBeGreaterThan(0)
+    expect(await grip.locator('img').evaluate(img => img.naturalWidth)).toBe(0)
+    const frame = await grip.screenshot({ scale: 'css', path: join(output, 'iphone-slow-grip.png') })
+    const lightFraction = await page.evaluate(async encoded => {
+      const bytes = Uint8Array.from(atob(encoded), char => char.charCodeAt(0))
+      const image = await createImageBitmap(new Blob([bytes], { type: 'image/png' }))
+      const canvas = document.createElement('canvas')
+      const context = canvas.getContext('2d')
+      context.drawImage(image, 0, 0, 100, 100)
+      image.close()
+      const pixels = context.getImageData(25, 25, 50, 50).data
+      let light = 0
+      for (let i = 0; i < pixels.length; i += 4) {
+        if (pixels[i] > 100 && pixels[i + 1] > 100 && pixels[i + 2] > 100) light++
+      }
+      return light / 2500
+    }, frame.toString('base64'))
+    expect(lightFraction, 'The ball and fingers paint while external media is unavailable').toBeGreaterThan(0.2)
+  })
+
   await scenario('iphone-prerendered-poster', iphone, async page => {
     await page.route('**/assets/*.js', route => route.abort('failed'))
     await page.route(curatedMotion, route => route.abort('failed'))
@@ -226,6 +253,12 @@ try {
     await expect(page.locator('#case .rfx-grip-poster')).toHaveClass(/\bis-loaded\b/)
     await expect(page.locator('.masthead-glass')).toHaveCSS('backdrop-filter', 'none')
     await expect(page.locator('.grain-overlay')).toHaveCSS('mix-blend-mode', 'normal')
+    for (const section of ['#case', '#set']) {
+      const texture = await page.locator(section).evaluate(el => getComputedStyle(el, '::after').animationName)
+      expect(texture, 'Scrolling should not repaint a full-section texture').toBe('none')
+    }
+    await expect(page.locator('#case .rfx-card')).toHaveCSS('animation-name', 'none')
+    await expect(page.locator('#case .rfx-card canvas')).toHaveCount(0)
     const heading = page.getByRole('heading', { name: 'Every grip opens a story.' })
     await heading.scrollIntoViewIfNeeded()
     await expect(heading).toBeInViewport({ ratio: 1 })
