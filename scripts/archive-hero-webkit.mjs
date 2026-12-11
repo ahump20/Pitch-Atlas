@@ -186,8 +186,11 @@ try {
     const attempts = await failRequests(page, curatedPoster)
     await failRequests(page, curatedMotion)
     await page.route('**/assets/*.js', route => route.abort('failed'))
+    await page.route('**/assets/*.css', route => route.abort('failed'))
     await openPage(page)
     const grip = page.locator('#case .rfx-grip')
+    await expect(page.locator('#case h1')).toBeInViewport()
+    await expect(grip).toBeInViewport()
     await expect.poll(attempts).toBeGreaterThan(0)
     expect(await grip.locator('img').evaluate(img => img.naturalWidth)).toBe(0)
     const frame = await grip.screenshot({ scale: 'css', path: join(output, 'iphone-slow-grip.png') })
@@ -259,6 +262,13 @@ try {
     }
     await expect(page.locator('#case .rfx-card')).toHaveCSS('animation-name', 'none')
     await expect(page.locator('#case .rfx-card canvas')).toHaveCount(0)
+    for (const selector of ['#case', '.archive-discovery', '#set']) {
+      const card = page.locator(selector + ' .rfx-card').first()
+      for (const surface of [card, card.locator('.rfx-field')]) {
+        await expect(surface).not.toHaveCSS('background-image', /feTurbulence/)
+      }
+      expect(await card.evaluate(el => getComputedStyle(el.querySelector('.rfx-field'), '::after').animationName)).toBe('none')
+    }
     const heading = page.getByRole('heading', { name: 'Every grip opens a story.' })
     await heading.scrollIntoViewIfNeeded()
     await expect(heading).toBeInViewport({ ratio: 1 })

@@ -79,7 +79,16 @@ function postBuildArtifacts(): Plugin {
       for (const file of await walkHtml(outDir)) {
         const html = await readFile(file, 'utf8')
         let next = stripThreePreload(html)
-        if (file === path.join(outDir, 'index.html')) next = next.replace('</head>', firstGrip + '</head>')
+        if (file === path.join(outDir, 'index.html')) {
+          // Let Safari paint the prerendered home even when asset requests
+          // stall. Keep Vite's stylesheet order and root-relative asset URLs.
+          const styles = next.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*href="(\/assets\/[\w.-]+\.css)"[^>]*>/g)
+          for (const [link, href] of styles) {
+            const css = await readFile(path.join(outDir, href), 'utf8')
+            next = next.replace(link, () => `<style>${css}</style>`)
+          }
+          next = next.replace('</head>', firstGrip + '</head>')
+        }
         if (next !== html) await writeFile(file, next)
       }
     },
