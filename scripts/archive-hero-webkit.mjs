@@ -363,13 +363,16 @@ try {
     await expect.poll(failedVideo).toBeGreaterThan(0)
     await loadedPoster(stage, seal)
     await expect(stage.locator('video')).toHaveCount(0)
-    const timeOrigin = await page.evaluate(() => performance.timeOrigin)
+    // WebKit's timeOrigin readings can drift by a few milliseconds. Hold the
+    // document itself so a reload still fails even when it is very fast.
+    const originalDocument = await page.evaluateHandle(() => document)
     await page.getByRole('navigation', { name: 'Pitch chapters' }).getByRole('link', { name: /next specimen.*two-seam/i }).tap()
     await expect(page).toHaveURL(/\/pitch\/two-seam\/?$/)
     const heading = page.getByRole('heading', { level: 1 })
     await expect(heading).toHaveCount(1)
     await expect(heading).toHaveText('Two-seam fastball')
-    expect(await page.evaluate(() => performance.timeOrigin), 'Chapter switch stays in the same document').toBe(timeOrigin)
+    expect(await originalDocument.evaluate(original => original === document), 'Chapter switch stays in the same document').toBe(true)
+    await originalDocument.dispose()
     await stage.scrollIntoViewIfNeeded()
     await loadedPoster(stage, twoSeamPoster)
     await playingClip(stage, /\/grips\/two-seam-grip\.(mp4|webm)$/)
