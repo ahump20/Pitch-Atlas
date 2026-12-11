@@ -3,6 +3,7 @@ import type { GripClip } from '../../data/grips'
 import { useAutoplayGuard } from '../../hooks/useAutoplayGuard'
 import { useMotionPref } from '../refractor/material/motionPref'
 import { autoplayDecision, clipPlays } from './autoplayDecision'
+import { afterScrollSettles } from '../../lib/afterScrollSettles'
 
 /*
   The viewport-gated <video> shared by GripClip (card window) and MediaStage
@@ -67,7 +68,7 @@ export function AutoplayVideo({
   // again: swapping <source> srcs in place does not reload a <video>.
   const clipId = `${clip.mp4}\n${clip.webm}\n${clip.poster}\n${clip.start ?? ''}`
   const { ref, blocked, play, pause } = useAutoplayGuard<HTMLVideoElement>(clipId)
-  const observerRef = useRef<IntersectionObserver | null>(null)
+  const disconnect = useRef<(() => void) | null>(null)
   // A decode failure unmounts the video outright: a mounted <video> with dead
   // sources holds a black frame over the poster beneath it, and the poster's
   // own fallback chain (GripClip) is the guaranteed first frame. The render
@@ -112,8 +113,9 @@ export function AutoplayVideo({
   const attach = useCallback(
     (el: HTMLVideoElement | null) => {
       ref.current = el
-      observerRef.current?.disconnect()
-      observerRef.current = null
+      disconnect.current?.()
+      disconnect.current = null
+      visibleRef.current = false
       if (!el) return
       // a cached file can arrive with metadata already parsed — seek right away
       if (el.readyState >= 1) seekToStart(el)
@@ -124,24 +126,32 @@ export function AutoplayVideo({
         sync()
         return
       }
+      // A passing card keeps its poster. The hero still starts immediately.
+      const defer = !priority && window.matchMedia?.('(pointer: coarse)').matches
+      let cancel: (() => void) | undefined
       const observer = new IntersectionObserver(
         (entries) => {
           const decision = autoplayDecision(entries)
           if (decision === 'none') return
-          visibleRef.current = decision === 'play'
-          sync()
+          cancel?.()
+          const apply = () => {
+            visibleRef.current = decision === 'play'
+            sync()
+          }
+          if (defer && decision === 'play') cancel = afterScrollSettles(apply)
+          else apply()
         },
         // a sliver on screen counts as visible; start a touch early off the bottom
         { threshold: 0.01, rootMargin: '0px 0px 10% 0px' },
       )
       observer.observe(el)
-      observerRef.current = observer
+      disconnect.current = () => {
+        cancel?.()
+        observer.disconnect()
+      }
     },
-    [ref, sync, seekToStart],
+    [ref, sync, seekToStart, priority],
   )
-
-  // Tear the observer down on unmount.
-  useEffect(() => () => observerRef.current?.disconnect(), [])
 
   if (blocked || errored) return <>{render(true)}</>
 
