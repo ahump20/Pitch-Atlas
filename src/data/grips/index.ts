@@ -127,13 +127,13 @@ export const AUSTIN_GRIPS: GripLibraryEntry[] = [
     ),
     photos: [
       shot(
-        'four-seam-7163.webp',
+        'four-seam-7164.webp',
         'top',
-        'Top of the grip: index and middle fingertips laid across the seam at the wide horseshoe, thumb tucked underneath.',
-        'A right hand gripping a baseball four-seam style, two fingertips crossing the horseshoe seam with the thumb underneath.',
+        'From above, my hand covers most of the seam. Look between my index and middle fingers.',
+        'A hand gripping a baseball four-seam style, viewed from above with a strip of leather between the fingers.',
       ),
       shot(
-        'four-seam-7164.webp',
+        'four-seam-7163.webp',
         'thumb',
         'From underneath: the thumb on smooth leather, centered below the two top fingers.',
         'The underside of a four-seam grip, the thumb supporting the ball centered below the two top fingers.',
@@ -169,19 +169,19 @@ export const AUSTIN_GRIPS: GripLibraryEntry[] = [
     ),
     photos: [
       shot(
-        'two-seam-7166.webp',
+        'two-seam-7167.webp',
         'top',
-        'Two fingers running along the narrow seams, the train-track look that names the pitch.',
-        'A hand gripping a baseball two-seam style, index and middle fingers running along the two narrow parallel seams.',
+        'From above, my fingers hide most of the two seams they’re riding.',
+        'The back of the hand in a two-seam grip, with two fingers covering the seams.',
       ),
       shot(
         'two-seam-7168.webp',
         'side',
-        'The seams as rails: the fingers sit on the two seams where they run closest together.',
-        'A two-seam fastball grip viewed from the front, fingers resting on the parallel seams.',
+        'An angled view under the ball. Follow the two rows of stitches past my thumb.',
+        'An angled view of the two-seam grip with the thumb beside the stitches.',
       ),
       shot(
-        'two-seam-7167.webp',
+        'two-seam-7166.webp',
         'thumb',
         'From beneath, the thumb braced under the ball.',
         'The underside of a two-seam grip, the thumb supporting from below.',

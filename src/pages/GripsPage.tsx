@@ -1,3 +1,4 @@
+import { GripRecognition } from '../components/sections/GripRecognition'
 import { useSeoMeta } from '@unhead/react'
 import { SITE } from '../config/site'
 import { canonicalUrl, ogImageMeta, contentJsonLd } from '../lib/seo'
@@ -57,6 +58,7 @@ export function GripsPage() {
       <section className="border-b border-bone/8">
         <div className="mx-auto max-w-5xl px-5 py-8 md:px-8 md:py-10">
           <GripLibraryIndex />
+          <GripRecognition />
         </div>
       </section>
 
