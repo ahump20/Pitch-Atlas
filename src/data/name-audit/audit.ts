@@ -57,6 +57,8 @@ export interface AuditRow {
   evidence: { grip: boolean; account: boolean; measured: boolean }
   verdict: Verdict
   note?: string
+  /** The archive marks the value as rounded, era-dependent, or methodology-bound. */
+  approximate?: boolean
   disagreement?: string
 }
 
@@ -92,10 +94,25 @@ interface FieldSpec {
   kind: ClaimKind
 }
 
-/** Map a claim's path inside its entry to a plain field name and a claim kind. */
 // An array index in a claim path: matches "[3]" in "gripDetails[3]", rejects "[]".
 const ARRAY_INDEX = /\[\d+\]/g
 
+/*
+  A few sentences sit in a specimen's grip list but are not about the grip: one
+  describes the flight, one tells where a name came from, one is about usage.
+  They are filed by what they say, so they don't count toward the grip tally.
+*/
+export const BY_CONTENT: Record<string, FieldSpec> = {
+  'pitch:twelve-six.canonical.gripDetails[1]': { field: 'The name', kind: 'naming' },
+  'pitch:splitter.canonical.gripDetails[1]': { field: 'Spin', kind: 'movement' },
+  'pitch:slider.canonical.gripDetails[2]': { field: 'Spin', kind: 'movement' },
+  'pitch:cutter.canonical.gripDetails[2]': { field: 'Usage', kind: 'context' },
+  'pitch:eephus.canonical.gripDetails[0]': { field: 'Usage', kind: 'context' },
+  'pitch:eephus.canonical.gripDetails[1]': { field: 'Flight', kind: 'movement' },
+  'pitch:eephus.canonical.gripDetails[2]': { field: 'Origin of the name', kind: 'naming' },
+}
+
+/** Map a claim's path inside its entry to a plain field name and a claim kind. */
 export function fieldFor(wing: Wing, innerPath: string, lostKind?: string): FieldSpec {
   const p = innerPath.replace(ARRAY_INDEX, '[]')
   if (wing === 'specimen') {
@@ -150,7 +167,6 @@ export function evidenceFor(
   kind: ClaimKind,
   confidence: ClaimConfidence,
   sourceId: string | undefined,
-  aboutText: string,
   pitcher: string | undefined,
 ): Evidence {
   const weak = WEAK.includes(confidence) || !sourceId
@@ -160,9 +176,10 @@ export function evidenceFor(
   let measured = false
   const review = sourceId ? TRACKING_REVIEW[sourceId] : undefined
   if (review && review.movement && !weak) {
-    const named = review.pitchers.some((s) => surnameIn(aboutText, s))
-    // One pitcher's measurement speaks for that pitcher only; a claim about the pitch type needs a population.
-    measured = review.kind === 'pitch-population' ? !pitcher || named : review.kind === 'pitcher-pitch' && !!pitcher && named
+    // A measurement speaks for the claim's own pitcher only, never for a pitcher the text happens to mention.
+    // A claim about the pitch type itself needs a measured population.
+    const named = !!pitcher && review.pitchers.some((s) => surnameIn(pitcher, s))
+    measured = review.kind === 'pitch-population' ? !pitcher || named : review.kind === 'pitcher-pitch' && named
   }
   return { grip, account, measured }
 }
@@ -250,12 +267,12 @@ export function buildAudit(meta: { takenOn: string; commit: string; committedOn:
     const key = `${wingPrefix[wing]}:${entryId}`
     entries[key] = { wing, id: entryId, name: entryName, href, names: [...new Set(names)] }
     for (const f of found) {
-      const { field, kind } = fieldFor(wing, f.path, opts.lostKind)
+      const path = `${key}.${f.path}`
+      const { field, kind } = BY_CONTENT[path] ?? fieldFor(wing, f.path, opts.lostKind)
       const pitcher = opts.pitcherAt?.(f.path)
       const c = f.claim
       const text = String(c.value)
-      const evidence = evidenceFor(kind, c.confidence, c.source?.id, `${text} ${pitcher ?? ''}`, pitcher)
-      const path = `${key}.${f.path}`
+      const evidence = evidenceFor(kind, c.confidence, c.source?.id, pitcher)
       if (c.source) {
         sources[c.source.id] = {
           label: c.source.label,
@@ -276,6 +293,7 @@ export function buildAudit(meta: { takenOn: string; commit: string; committedOn:
         evidence,
         verdict: verdictFor(kind, c.confidence, evidence, opts.tier),
         ...(c.note ? { note: c.note } : {}),
+        ...(c.approximate ? { approximate: true } : {}),
         ...(disagreementByPath.has(path) ? { disagreement: disagreementByPath.get(path) } : {}),
       })
     }

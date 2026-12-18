@@ -73,4 +73,10 @@ describe('Name audit page', () => {
     await userEvent.type(screen.getByRole('searchbox'), row.text.slice(0, 40))
     expect(screen.getAllByText(row.note!).length).toBeGreaterThan(0)
   })
+  it('lists every disagreement when sources disagree is pressed', async () => {
+    setup()
+    await userEvent.click(screen.getByRole('button', { name: /sources disagree/i }))
+    const n = NAME_AUDIT.rows.filter((r) => r.disagreement).length
+    expect(ledgerCount().textContent).toBe(`${n} claims`)
+  })
 })

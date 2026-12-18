@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { SOURCES } from '../sources'
-import { buildAudit, evidenceFor, fieldFor, tallies, verdictFor } from './audit'
+import { BY_CONTENT, buildAudit, evidenceFor, fieldFor, tallies, verdictFor } from './audit'
 import { DISAGREEMENTS, TRACKING_REVIEW } from './review'
 import { NAME_AUDIT } from '.'
 
@@ -35,21 +35,21 @@ describe('claim fields', () => {
 
 describe('evidence rules', () => {
   it('never takes a tracking data page as a documented grip', () => {
-    expect(evidenceFor('grip', 'official-data', 'savant-webb', 'Webb', undefined).grip).toBe(false)
-    expect(evidenceFor('grip', 'reputable-analysis', 'mlb-glossary-sinker', '', undefined).grip).toBe(true)
+    expect(evidenceFor('grip', 'official-data', 'savant-webb', undefined).grip).toBe(false)
+    expect(evidenceFor('grip', 'reputable-analysis', 'mlb-glossary-sinker', undefined).grip).toBe(true)
   })
 
   it('counts a pitcher describing their own grip as a documented grip', () => {
-    expect(evidenceFor('grip', 'pitcher-own-words', 'austin-grips', '', undefined)).toMatchObject({ grip: true, account: true })
+    expect(evidenceFor('grip', 'pitcher-own-words', 'austin-grips', undefined)).toMatchObject({ grip: true, account: true })
   })
 
   it('links one pitcher\u2019s measurement only to claims that name that pitcher', () => {
-    expect(evidenceFor('attribution', 'official-data', 'savant-webb', 'Webb sinker', 'Logan Webb').measured).toBe(true)
-    expect(evidenceFor('movement', 'official-data', 'savant-webb', 'A sinker runs arm-side.', undefined).measured).toBe(false)
+    expect(evidenceFor('attribution', 'official-data', 'savant-webb', 'Logan Webb').measured).toBe(true)
+    expect(evidenceFor('movement', 'official-data', 'savant-webb', undefined).measured).toBe(false)
   })
 
   it('does not credit a pitch-type claim with one pitcher\'s measurement', () => {
-    expect(evidenceFor('movement', 'official-data', 'savant-kershaw', "Near-pure topspin, as in Kershaw's curve.", undefined).measured).toBe(false)
+    expect(evidenceFor('movement', 'official-data', 'savant-kershaw', undefined).measured).toBe(false)
   })
 
   it('reads the claim, not its note, when matching a pitcher', () => {
@@ -58,16 +58,32 @@ describe('evidence rules', () => {
     expect(row?.verdict).not.toBe('holds')
   })
 
+  it('matches a measurement to the claim\'s own pitcher, not a pitcher it mentions', () => {
+    expect(evidenceFor('attribution', 'official-data', 'savant-webb', 'Clay Holmes').measured).toBe(false)
+  })
+
+  it('files a grip-list sentence by what it says, not where it sits', () => {
+    const kindOf = (path: string) => live.rows.find((r) => r.path === path)?.kind
+    expect(kindOf('pitch:eephus.canonical.gripDetails[1]')).toBe('movement')
+    expect(kindOf('pitch:eephus.canonical.gripDetails[2]')).toBe('naming')
+    expect(kindOf('pitch:cutter.canonical.gripDetails[2]')).toBe('context')
+    for (const path of Object.keys(BY_CONTENT)) expect(kindOf(path), path).toBeDefined()
+  })
+
+  it('keeps the archive\'s approximate mark', () => {
+    expect(live.rows.some((r) => r.approximate)).toBe(true)
+  })
+
   it('links a measured population to a claim about the pitch type', () => {
-    expect(evidenceFor('movement', 'reputable-analysis', 'savant-slider-movement', 'Sliders break late.', undefined).measured).toBe(true)
+    expect(evidenceFor('movement', 'reputable-analysis', 'savant-slider-movement', undefined).measured).toBe(true)
   })
 
   it('does not count speed or spin alone as measured movement', () => {
-    expect(evidenceFor('attribution', 'official-data', 'miller-mlb', 'Miller', 'Mason Miller').measured).toBe(false)
+    expect(evidenceFor('attribution', 'official-data', 'miller-mlb', 'Mason Miller').measured).toBe(false)
   })
 
   it('never credits a relayed or unverified claim with a measurement', () => {
-    expect(evidenceFor('attribution', 'secondhand-attributed', 'gyro-sabr-brj', 'Matsuzaka', 'Daisuke Matsuzaka').measured).toBe(false)
+    expect(evidenceFor('attribution', 'secondhand-attributed', 'gyro-sabr-brj', 'Daisuke Matsuzaka').measured).toBe(false)
   })
 })
 

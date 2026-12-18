@@ -10,7 +10,7 @@
 }
 .audit-seg-holds { background: var(--color-ok-bright); }
 .audit-seg-described { background: var(--color-amber-bright); }
-.audit-seg-open { background: var(--color-tier-unverified); color: var(--color-bone); }
+.audit-seg-open { background: var(--color-tier-unverified); }
 .audit-seg:hover { filter: brightness(1.08); }
 .audit-seg.is-pressed { box-shadow: inset 0 0 0 3px var(--color-bone); }
 

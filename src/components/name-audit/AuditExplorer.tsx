@@ -122,7 +122,10 @@ export function ClaimRow({ row, snapshot, showEntry = true }: { row: AuditRow; s
         <p className="mono-label mt-1">{row.field}{row.pitcher && !entry.name.includes(row.pitcher) ? `, ${row.pitcher}` : ''}</p>
       </div>
       <div className="min-w-0">
-        <p className="max-w-[62ch] text-[0.95rem] leading-relaxed text-ink-2">{row.text}</p>
+        <p className="max-w-[62ch] text-[0.95rem] leading-relaxed text-ink-2">
+          {row.approximate ? <span className="mono-label mr-2 align-middle">approx</span> : null}
+          {row.text}
+        </p>
         {row.note ? <p className="mt-2 max-w-[62ch] text-sm leading-snug text-ink-3">{row.note}</p> : null}
         {row.disagreement ? (
           <p className="mt-2 max-w-[62ch] border-l-2 border-seam pl-3 text-sm leading-snug text-ink">{row.disagreement}</p>
@@ -192,7 +195,7 @@ export function AuditExplorer({ snapshot, between }: { snapshot: AuditSnapshot; 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
     return snapshot.rows.filter((r) => {
-      if (kind === 'all' ? r.kind === 'context' : r.kind !== kind) return false
+      if (kind === 'all' ? r.kind === 'context' && !split : r.kind !== kind) return false
       if (verdict !== 'all' && r.verdict !== verdict) return false
       if (split && !r.disagreement) return false
       if (!q) return true
@@ -208,7 +211,7 @@ export function AuditExplorer({ snapshot, between }: { snapshot: AuditSnapshot; 
     setQuery('')
     setSplit(false)
     setShown(PAGE)
-    document.getElementById('ledger')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    document.getElementById('ledger')?.scrollIntoView({ block: 'start' })
   }
 
   return (
