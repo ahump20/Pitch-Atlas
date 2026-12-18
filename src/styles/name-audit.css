@@ -1,0 +1,57 @@
+/*
+  The name audit's few controls. Verdict color is carried by the same three
+  tones the provenance badges use on the dark field: green for evidence that
+  holds, amber for a reference that only describes, seam red for what stays
+  open. Pressed state is an inset ring, never a second hue.
+*/
+.audit-seg {
+  color: var(--color-void);
+  transition: filter 120ms ease, box-shadow 120ms ease;
+}
+.audit-seg-holds { background: var(--color-ok-bright); }
+.audit-seg-described { background: var(--color-amber-bright); }
+.audit-seg-open { background: var(--color-tier-unverified); color: var(--color-bone); }
+.audit-seg:hover { filter: brightness(1.08); }
+.audit-seg.is-pressed { box-shadow: inset 0 0 0 3px var(--color-bone); }
+
+.audit-swatch {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+.audit-chip {
+  border: 1px solid color-mix(in srgb, var(--color-bone) 22%, transparent);
+  color: color-mix(in srgb, var(--color-bone) 45%, transparent);
+  padding: 0.125rem 0.4rem;
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--color-bone) 30%, transparent);
+}
+.audit-chip.is-on {
+  border-color: var(--color-bone-2);
+  color: var(--color-bone);
+  text-decoration: none;
+}
+
+.audit-filter {
+  border: 1px solid color-mix(in srgb, var(--color-bone) 25%, transparent);
+  color: var(--color-bone-2);
+  transition: border-color 120ms ease, color 120ms ease, background 120ms ease;
+}
+.audit-filter:hover { border-color: var(--color-bone-2); color: var(--color-bone); }
+.audit-filter[aria-pressed="true"] {
+  background: var(--color-bone);
+  border-color: var(--color-bone);
+  color: var(--color-void);
+}
+
+.audit-input {
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--color-bone) 25%, transparent);
+  color: var(--color-bone);
+}
+.audit-input:focus-visible { border-color: var(--color-bone); }
+
+@media (prefers-reduced-motion: reduce) {
+  .audit-seg, .audit-filter { transition: none; }
+}

@@ -15,6 +15,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "eslint .",
     "fetch:tweet": "node scripts/fetch-tweet.mjs",
+    "audit:names": "NAME_AUDIT_WRITE=1 vitest run src/data/name-audit/write-snapshot.test.ts",
     "design-sync": "node scripts/design-sync.mjs",
     "design-sync:check": "node scripts/design-sync.mjs --check",
     "test": "vitest run --reporter dot && node --test .design-sync/artifact/*.node-test.mjs",

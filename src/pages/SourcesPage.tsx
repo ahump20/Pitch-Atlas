@@ -13,6 +13,7 @@ import { ConfidenceLabel } from '../components/provenance/ConfidenceLabel'
 import { SourceBadge } from '../components/provenance/SourceBadge'
 import { StageTierMarker } from '../components/layout/StageTierMarker'
 import { EggButton } from '../components/eggs/EggButton'
+import { Link } from 'react-router-dom'
 
 /*
   Sources, promoted from a page footer to its own page. The provenance legend and
@@ -105,6 +106,13 @@ export function SourcesPage() {
                 </li>
               ))}
             </ul>
+            <Link
+              to="/name-audit"
+              viewTransition
+              className="mt-8 inline-block font-serif text-xl text-ink underline decoration-ink-3/40 decoration-1 underline-offset-4 hover:decoration-seam"
+            >
+              When a pitch name isn&rsquo;t a pitch type
+            </Link>
             <p className="mt-6 max-w-[46ch] text-sm leading-snug text-ink-2/85">
               A value marked with a leading approximate sign is rounded, era-dependent, or
               methodology-bound. The seam render is a {seam.accuracyLevel}, documented in{' '}

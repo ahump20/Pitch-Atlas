@@ -29,6 +29,7 @@ export const routes: RouteObject[] = [
       { path: 'learn', lazy: () => import('./pages/KnowledgeHub').then((m) => ({ Component: m.KnowledgeHub })) },
       { path: 'learn/:slug', lazy: () => import('./pages/KnowledgeChapter').then((m) => ({ Component: m.KnowledgeChapter })) },
       { path: 'sources', lazy: () => import('./pages/SourcesPage').then((m) => ({ Component: m.SourcesPage })) },
+      { path: 'name-audit', lazy: () => import('./pages/NameAuditPage').then((m) => ({ Component: m.NameAuditPage })) },
       { path: 'sandbox', lazy: () => import('./pages/SandboxPage').then((m) => ({ Component: m.SandboxPage })) },
       { path: 'movement-map', lazy: () => import('./pages/MovementMapPage').then((m) => ({ Component: m.MovementMapPage })) },
       { path: 'compare', lazy: () => import('./pages/ComparePage').then((m) => ({ Component: m.ComparePage })) },
