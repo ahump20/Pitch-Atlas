@@ -57,4 +57,20 @@ describe('Name audit page', () => {
     expect(expected).toBeGreaterThan(0)
     expect(ledgerCount().textContent).toBe(`${expected} ${expected === 1 ? 'claim' : 'claims'}`)
   })
+  it('clears an earlier search when a bar segment is pressed', async () => {
+    setup()
+    await userEvent.type(screen.getByRole('searchbox'), 'running fastball')
+    await userEvent.click(screen.getByRole('button', { name: /sources disagree/i }))
+    const movement = tallies(NAME_AUDIT.rows).find((t) => t.kind === 'movement')!
+    const bar = screen.getByRole('group', { name: `The movement: ${movement.total} claims` })
+    await userEvent.click(within(bar).getByRole('button', { name: String(movement.described) }))
+    expect(ledgerCount().textContent).toBe(`${movement.described} claims`)
+  })
+
+  it('keeps a claim\'s qualifying note beside the claim', async () => {
+    setup()
+    const row = NAME_AUDIT.rows.find((r) => r.kind !== 'context' && r.note && r.text.length > 40)!
+    await userEvent.type(screen.getByRole('searchbox'), row.text.slice(0, 40))
+    expect(screen.getAllByText(row.note!).length).toBeGreaterThan(0)
+  })
 })

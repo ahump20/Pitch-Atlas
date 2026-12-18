@@ -48,6 +48,16 @@ describe('evidence rules', () => {
     expect(evidenceFor('movement', 'official-data', 'savant-webb', 'A sinker runs arm-side.', undefined).measured).toBe(false)
   })
 
+  it('does not credit a pitch-type claim with one pitcher\'s measurement', () => {
+    expect(evidenceFor('movement', 'official-data', 'savant-kershaw', "Near-pure topspin, as in Kershaw's curve.", undefined).measured).toBe(false)
+  })
+
+  it('reads the claim, not its note, when matching a pitcher', () => {
+    const row = live.rows.find((r) => r.path === 'rep:dead-fish-changeup.movement')
+    expect(row?.evidence.measured).toBe(false)
+    expect(row?.verdict).not.toBe('holds')
+  })
+
   it('links a measured population to a claim about the pitch type', () => {
     expect(evidenceFor('movement', 'reputable-analysis', 'savant-slider-movement', 'Sliders break late.', undefined).measured).toBe(true)
   })

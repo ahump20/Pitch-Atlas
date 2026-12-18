@@ -161,7 +161,8 @@ export function evidenceFor(
   const review = sourceId ? TRACKING_REVIEW[sourceId] : undefined
   if (review && review.movement && !weak) {
     const named = review.pitchers.some((s) => surnameIn(aboutText, s))
-    measured = review.kind === 'pitch-population' ? !pitcher || named : review.kind === 'pitcher-pitch' && named
+    // One pitcher's measurement speaks for that pitcher only; a claim about the pitch type needs a population.
+    measured = review.kind === 'pitch-population' ? !pitcher || named : review.kind === 'pitcher-pitch' && !!pitcher && named
   }
   return { grip, account, measured }
 }
@@ -253,7 +254,7 @@ export function buildAudit(meta: { takenOn: string; commit: string; committedOn:
       const pitcher = opts.pitcherAt?.(f.path)
       const c = f.claim
       const text = String(c.value)
-      const evidence = evidenceFor(kind, c.confidence, c.source?.id, `${text} ${pitcher ?? ''} ${c.note ?? ''}`, pitcher)
+      const evidence = evidenceFor(kind, c.confidence, c.source?.id, `${text} ${pitcher ?? ''}`, pitcher)
       const path = `${key}.${f.path}`
       if (c.source) {
         sources[c.source.id] = {

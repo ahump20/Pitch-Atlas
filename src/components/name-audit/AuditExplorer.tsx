@@ -123,6 +123,7 @@ export function ClaimRow({ row, snapshot, showEntry = true }: { row: AuditRow; s
       </div>
       <div className="min-w-0">
         <p className="max-w-[62ch] text-[0.95rem] leading-relaxed text-ink-2">{row.text}</p>
+        {row.note ? <p className="mt-2 max-w-[62ch] text-sm leading-snug text-ink-3">{row.note}</p> : null}
         {row.disagreement ? (
           <p className="mt-2 max-w-[62ch] border-l-2 border-seam pl-3 text-sm leading-snug text-ink">{row.disagreement}</p>
         ) : null}
@@ -204,6 +205,8 @@ export function AuditExplorer({ snapshot, between }: { snapshot: AuditSnapshot; 
   const pick = (k: ClaimKind, v: Verdict) => {
     setKind(k)
     setVerdict(v)
+    setQuery('')
+    setSplit(false)
     setShown(PAGE)
     document.getElementById('ledger')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
@@ -226,7 +229,7 @@ export function AuditExplorer({ snapshot, between }: { snapshot: AuditSnapshot; 
         </div>
         <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-end">
           <label className="flex min-w-0 flex-1 flex-col gap-2">
-            <span className="mono-label">Search a name, an alias, or a pitcher</span>
+            <span className="mono-label">Search names and pitchers</span>
             <input
               type="search"
               value={query}
