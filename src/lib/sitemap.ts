@@ -30,6 +30,7 @@ export const STATIC_PATHS = [
   '/lost-pitches',
   '/learn',
   '/sources',
+  '/name-audit',
   '/sandbox',
   '/movement-map',
   '/compare',
