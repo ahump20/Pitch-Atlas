@@ -58,14 +58,14 @@ export function NameAuditPage() {
           audit reads all {scored.length} scored claims in the archive and asks whether each one carries the
           evidence its kind needs.
         </p>
-        <dl className="mono-label mt-8 grid max-w-3xl grid-cols-1 gap-x-8 gap-y-2 sm:grid-cols-3">
+        <dl className="mono-label mt-8 grid max-w-3xl grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-3">
           <div>
             <dt className="opacity-70">Snapshot</dt>
-            <dd>{asOfDate(snap.takenOn)}</dd>
+            <dd className="mt-2 leading-normal">{asOfDate(snap.takenOn)}</dd>
           </div>
           <div>
             <dt className="opacity-70">Archive</dt>
-            <dd>
+            <dd className="mt-2 leading-normal">
               <a
                 href={`https://github.com/ahump20/Pitch-Atlas/commit/${snap.archive.commit}`}
                 className="underline decoration-ink-3/40 underline-offset-2 hover:decoration-seam"
@@ -79,7 +79,7 @@ export function NameAuditPage() {
           </div>
           <div>
             <dt className="opacity-70">Tracking pages read</dt>
-            <dd>{asOfDate(snap.reviewedOn)}</dd>
+            <dd className="mt-2 leading-normal">{asOfDate(snap.reviewedOn)}</dd>
           </div>
         </dl>
 

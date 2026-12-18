@@ -10,12 +10,12 @@ export const NAME_AUDIT = snapshotJson as unknown as AuditSnapshot
 
 export type ScoredKind = Exclude<ClaimKind, 'context'>
 
-export const KIND_META: Record<ClaimKind, { label: string; needs: string }> = {
-  grip: { label: 'The grip', needs: 'A documented grip or release' },
-  movement: { label: 'The movement', needs: 'Movement measured on the pitch it describes' },
-  attribution: { label: 'Who threw it', needs: 'The pitcher\u2019s account, or that pitcher\u2019s measurement' },
-  naming: { label: 'What a name means', needs: 'The source of record, or the pitcher\u2019s own usage' },
-  context: { label: 'Context', needs: 'Biography, records, and seam geometry, kept but not scored' },
+export const KIND_META: Record<ClaimKind, { label: string }> = {
+  grip: { label: 'The grip' },
+  movement: { label: 'The movement' },
+  attribution: { label: 'Who threw it' },
+  naming: { label: 'What a name means' },
+  context: { label: 'Context' },
 }
 
 export const VERDICT_META: Record<Verdict, { label: string; glyph: string; tone: string }> = {

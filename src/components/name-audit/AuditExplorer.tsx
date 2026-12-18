@@ -32,10 +32,7 @@ export function AuditBars({
     <ul className="flex flex-col gap-8">
       {rows.map((t) => (
         <li key={t.kind} className="grid gap-3 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] md:items-center md:gap-8">
-          <div>
-            <h3 className="font-serif text-2xl leading-tight text-ink">{KIND_META[t.kind].label}</h3>
-            <p className="mono-label mt-1 normal-case">{KIND_META[t.kind].needs}</p>
-          </div>
+          <h3 className="font-serif text-2xl leading-tight text-ink">{KIND_META[t.kind].label}</h3>
           <div>
             <div className="flex h-11 w-full overflow-hidden border border-ink/20" role="group" aria-label={`${KIND_META[t.kind].label}: ${t.total} claims`}>
               {(['holds', 'described', 'open'] as const).map((v) => {
@@ -134,7 +131,7 @@ export function ClaimRow({ row, snapshot, showEntry = true }: { row: AuditRow; s
         {row.verdict !== 'context' ? <VerdictMark verdict={row.verdict} /> : null}
         <EvidenceMarks evidence={row.evidence} />
         <ConfidenceLabel confidence={row.confidence} />
-        {source && row.source ? <SourceBadge source={{ id: row.source, ...source }} wrapLabel /> : null}
+        {source && row.source ? <SourceBadge source={{ id: row.source, ...source }} /> : null}
       </div>
     </article>
   )
