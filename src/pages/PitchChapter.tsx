@@ -629,7 +629,7 @@ export function PitchChapter() {
       <ReleaseSection entry={entry} accentColor={accentColor} />
       <MovementSection entry={entry} accentColor={accentColor} />
       <div id="lessons" className="study-anchor"><ExternalMediaRail
-        query={{ pitchSlug: entry.display.slug, limit: 2 }}
+        query={{ pitchSlug: entry.display.slug, limit: entry.display.slug === 'cutter' ? 3 : 2 }}
         eyebrow="Filed from the conversation"
         title={`See the ${entry.canonical.name.toLowerCase()} taught.`}
         intro="Credited posts that add a useful grip, release, history, or craft perspective to this specimen. The original provider serves every clip."

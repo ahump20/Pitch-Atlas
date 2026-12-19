@@ -219,7 +219,11 @@ export function ExternalMediaCard({ item }: { item: ExternalContentItem }) {
           </a>
         </div>
         <p className="mt-3 font-mono text-[9px] uppercase leading-relaxed tracking-[0.08em] text-bone-2/55">
-          Embedded from {provider}; credited and never rehosted.
+          Source:{' '}
+          <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-bone">
+            {item.sourceName} ({item.sourceHandle})
+          </a>
+          {embedUrl ? ` · Official ${provider} player` : ''}
         </p>
       </div>
     </article>

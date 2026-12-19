@@ -81,7 +81,7 @@ function mapRow(row: ExternalContentRow): ExternalContentItem | null {
  */
 export async function listExternalContent(query: ExternalContentQuery): Promise<ExternalContentItem[]> {
   try {
-    const result = await supabase
+    const shelf = supabase
       .from('external_content_items')
       .select(
         'id, platform, external_id, canonical_url, source_id, title, lede, source_caption, published_at, retrieved_at, pitch_slugs, craftsman_slugs, families, topics, trust_lane, moderation_state, availability, embed_mode, featured, external_sources(id, name, handle, canonical_url, trust_lane)',
@@ -89,7 +89,14 @@ export async function listExternalContent(query: ExternalContentQuery): Promise<
       .eq('moderation_state', 'published')
       .neq('availability', 'removed')
       .order('published_at', { ascending: false })
-      .limit(24)
+
+    // Match the pitch before the global shelf cap so older instruction stays
+    // discoverable. Compound queries keep the existing client-side OR semantics.
+    const pitchOnly = query.pitchSlug && !query.placement && !query.craftsmanSlug &&
+      !query.family && !query.topics?.length
+    const result = await (pitchOnly && query.pitchSlug
+      ? shelf.contains('pitch_slugs', [query.pitchSlug])
+      : shelf).limit(24)
 
     if (result.error) return externalContentFor(query)
     const mapped = ((result.data ?? []) as unknown as ExternalContentRow[])
