@@ -261,7 +261,7 @@ export const EXTERNAL_CONTENT_ITEMS: ExternalContentItem[] = [
     trustLane: 'trusted-mind',
     moderationState: 'published',
     availability: 'available',
-    embedMode: 'outbound-only',
+    embedMode: 'official-embed',
   },
 ]
 
