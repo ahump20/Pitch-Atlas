@@ -31,17 +31,20 @@ describe('external pitching media', () => {
     expect(items.every((item) => item.moderationState === 'published')).toBe(true)
   })
 
-  it('links Peavy’s cutter lesson to the credited original without embedding it', () => {
+  it('files Peavy’s original cutter lesson with a click-to-load official player', () => {
     const [clip] = externalContentFor({ pitchSlug: 'cutter', limit: 3 })
     expect(clip).toMatchObject({
       id: 'peavy-cutter-teaching',
       sourceName: 'MLB Network',
       publishedAt: '2023-06-05',
       canonicalUrl: 'https://www.tiktok.com/@mlbnetwork/video/7241251017742929198',
-      embedMode: 'outbound-only',
+      embedMode: 'official-embed',
     })
     expect(externalIdFromUrl(clip.canonicalUrl)).toBe(clip.externalId)
-    expect(officialEmbedUrl(clip)).toBeNull()
+    const player = new URL(officialEmbedUrl(clip)!)
+    expect(player.origin).toBe('https://www.tiktok.com')
+    expect(player.pathname).toBe('/player/v1/7241251017742929198')
+    expect(player.searchParams.get('autoplay')).toBe('0')
     expect(externalContentFor({ pitchSlug: 'slider' })).not.toContain(clip)
   })
 
