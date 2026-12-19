@@ -1,4 +1,4 @@
--- Credit MLB Network and link to its original Jake Peavy cutter lesson.
+-- Credit MLB Network and embed its original Jake Peavy cutter lesson.
 -- Preserve any existing moderation decision on replay.
 insert into public.external_sources
   (id, platform, name, handle, canonical_url, trust_lane, ingest_method, auto_publish, active)
@@ -15,5 +15,5 @@ values
   ('mlb-network-tiktok', 'tiktok', '7241251017742929198', 'https://www.tiktok.com/@mlbnetwork/video/7241251017742929198',
    'Jake Peavy demonstrates the cutter', 'Peavy shows how he throws the cutter in this MLB Network teaching clip.',
    '2023-06-05', '2026-12-19', array['cutter'], array[]::text[], array['fastball'], array['teaching'],
-   'trusted-mind', 'published', 'available', 'outbound-only', false)
+   'trusted-mind', 'published', 'available', 'official-embed', false)
 on conflict (platform, external_id) do nothing;
