@@ -199,4 +199,4 @@ No credits were purchased.
 ## Jake Peavy cutter lesson (2026-12-19)
 
 - [Original MLB Network TikTok post](https://www.tiktok.com/@mlbnetwork/video/7241251017742929198), @mlbnetwork, June 5, 2023 (1:27). Verified against the creator post and TikTok’s video ID response.
-- Filed under Cutter as an attributed outbound link. No footage, thumbnails, or player are bundled or embedded; no redistribution permission was established.
+- Web Cutter chapter only: at the owner’s direction, use TikTok’s official click-to-load player with an always-visible attributed original-post link. No file or thumbnail is downloaded, copied, or rehosted. This is not a redistribution or native iOS grant.
