@@ -26,7 +26,8 @@ describe('FlightLabStage', () => {
     const { container, findByRole } = render(<FlightLabStage model={model()} view="zone" slow={false} onSceneLost={onSceneLost} />)
     await findByRole('img')
     await vi.waitFor(() => expect(onSceneLost).toHaveBeenCalledTimes(1))
-    expect(container.querySelector('[data-stage-loading]')).toBeNull()
+    // onSceneLost fires before React commits the ready state, so wait for the commit too.
+    await vi.waitFor(() => expect(container.querySelector('[data-stage-loading]')).toBeNull())
     spy.mockRestore()
   })
 })
