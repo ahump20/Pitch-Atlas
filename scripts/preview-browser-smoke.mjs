@@ -926,6 +926,36 @@ async function checkFlightLab(page, viewport, { webgl = true } = {}) {
   await assertNoHorizontalOverflow(page, label)
 }
 
+async function checkCutterLesson(page, viewport) {
+  const label = `Peavy cutter ${viewport.width}x${viewport.height}`
+  await page.setViewportSize(viewport)
+  // Render from the exact release bundle, independently of the production
+  // shelf and TikTok availability. The production player is checked separately.
+  await page.route('**/rest/v1/external_content_items?*', (route) => route.fulfill({ json: [] }))
+  let playerRequests = 0
+  await page.route('https://www.tiktok.com/player/v1/7241251017742929198?*', (route) => {
+    playerRequests++
+    return route.fulfill({ contentType: 'text/html', body: '<title>Official TikTok request stub</title>' })
+  })
+  await page.goto(route('/pitch/cutter/'), { waitUntil: 'domcontentloaded' })
+  if (!(await waitForClientRoot(page, label))) return
+  const card = page.locator('article[data-external-provider="tiktok"]').filter({ hasText: 'Jake Peavy demonstrates the cutter' })
+  const rail = card.locator('xpath=ancestor::section[1]')
+  await rail.waitFor()
+  record(await rail.getByText('Rivera passes the cutter hand to hand').count() === 1, `${label} lost the Rivera lesson`)
+  record(await rail.getByText('Pedro Martínez on the cutter grip').count() === 1, `${label} lost the Martínez lesson`)
+  record(await card.getByText('@mlbnetwork').count() === 1, `${label} is missing the creator credit`)
+  record(await card.getByRole('link', { name: /Original post/i }).getAttribute('href') === 'https://www.tiktok.com/@mlbnetwork/video/7241251017742929198', `${label} has the wrong source link`)
+  record(await card.locator('iframe').count() === 0 && playerRequests === 0, `${label} loaded before consent`)
+  await card.getByRole('button', { name: /Load from TikTok/i }).click()
+  const player = card.locator('iframe')
+  await player.waitFor()
+  const playerUrl = new URL(await player.getAttribute('src'))
+  record(playerUrl.hostname === 'www.tiktok.com' && playerUrl.pathname === '/player/v1/7241251017742929198' &&
+    playerUrl.searchParams.get('autoplay') === '0', `${label} has the wrong official player URL`)
+  await assertNoHorizontalOverflow(page, label)
+}
+
 // An explicit channel or executable lets local verification use installed Chrome when the
 // bundled headless shell stalls during WebGL page teardown. CI keeps its
 // bundled browser unless the caller opts into a channel.
@@ -940,7 +970,7 @@ async function withPage(callback) {
   const page = await browser.newPage()
   page.setDefaultTimeout(15_000)
   page.setDefaultNavigationTimeout(30_000)
-  console.log(`Smoke ${++smokeStep}/30: ${callback.name || "responsive route"}`)
+  console.log(`Smoke ${++smokeStep}/32: ${callback.name || "responsive route"}`)
   try {
     const priorFailures = failures.length
     await callback(page)
@@ -967,6 +997,8 @@ try {
   await withPage((page) => checkHomeCardBacks(page, { width: 1280, height: 900 }))
   await withPage(checkHomeMobileMenu)
   await withPage(checkFourSeam)
+  await withPage((page) => checkCutterLesson(page, { width: 390, height: 844 }))
+  await withPage((page) => checkCutterLesson(page, { width: 1440, height: 900 }))
   await withPage((page) => checkInspectorClose(page, { width: 390, height: 844 }))
   await withPage((page) => checkInspectorClose(page, { width: 1280, height: 900 }))
   await withPage(checkInspectorReturnFocus)
