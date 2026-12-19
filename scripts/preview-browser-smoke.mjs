@@ -928,6 +928,7 @@ async function checkFlightLab(page, viewport, { webgl = true } = {}) {
 
 async function checkCutterLesson(page, viewport) {
   const label = `Peavy cutter ${viewport.width}x${viewport.height}`
+  await watchClientRoot(page)
   await page.setViewportSize(viewport)
   // Render from the exact release bundle, independently of the production
   // shelf and TikTok availability. The production player is checked separately.
@@ -944,7 +945,7 @@ async function checkCutterLesson(page, viewport) {
   await rail.waitFor()
   record(await rail.getByText('Rivera passes the cutter hand to hand').count() === 1, `${label} lost the Rivera lesson`)
   record(await rail.getByText('Pedro Martínez on the cutter grip').count() === 1, `${label} lost the Martínez lesson`)
-  record(await card.getByText('@mlbnetwork').count() === 1, `${label} is missing the creator credit`)
+  record(await card.getByRole('link', { name: 'MLB Network (@mlbnetwork)', exact: true }).count() === 1, `${label} is missing the creator credit`)
   record(await card.getByRole('link', { name: /Original post/i }).getAttribute('href') === 'https://www.tiktok.com/@mlbnetwork/video/7241251017742929198', `${label} has the wrong source link`)
   record(await card.locator('iframe').count() === 0 && playerRequests === 0, `${label} loaded before consent`)
   await card.getByRole('button', { name: /Load from TikTok/i }).click()
