@@ -51,6 +51,17 @@ export interface ExternalContentItem {
 
 export const EXTERNAL_SOURCES: ExternalSource[] = [
   {
+    id: 'mlb-network-tiktok',
+    platform: 'tiktok',
+    name: 'MLB Network',
+    handle: '@mlbnetwork',
+    canonicalUrl: 'https://www.tiktok.com/@mlbnetwork',
+    trustLane: 'trusted-mind',
+    ingestMethod: 'editorial',
+    autoPublish: false,
+    active: true,
+  },
+  {
     id: 'pitching-ninja-x',
     platform: 'x',
     name: 'Pitching Ninja',
@@ -228,7 +239,31 @@ const X_ITEMS: ExternalContentItem[] = [
   },
 ]
 
-export const EXTERNAL_CONTENT_ITEMS: ExternalContentItem[] = [...tiktokItems(), ...X_ITEMS]
+const MLB_NETWORK_TIKTOK = sourceById('mlb-network-tiktok')
+
+export const EXTERNAL_CONTENT_ITEMS: ExternalContentItem[] = [
+  ...tiktokItems(),
+  ...X_ITEMS,
+  {
+    id: 'peavy-cutter-teaching',
+    platform: 'tiktok',
+    externalId: '7241251017742929198',
+    canonicalUrl: 'https://www.tiktok.com/@mlbnetwork/video/7241251017742929198',
+    sourceId: MLB_NETWORK_TIKTOK.id,
+    sourceName: MLB_NETWORK_TIKTOK.name,
+    sourceHandle: MLB_NETWORK_TIKTOK.handle,
+    sourceUrl: MLB_NETWORK_TIKTOK.canonicalUrl,
+    title: 'Jake Peavy demonstrates the cutter',
+    lede: 'Peavy shows how he throws the cutter in this MLB Network teaching clip.',
+    publishedAt: '2023-06-05',
+    retrievedAt: '2026-12-19',
+    tags: tags(['cutter'], [], ['fastball'], ['teaching']),
+    trustLane: 'trusted-mind',
+    moderationState: 'published',
+    availability: 'available',
+    embedMode: 'outbound-only',
+  },
+]
 
 export interface ExternalContentQuery {
   placement?: 'home' | 'repertoire' | 'grips'
