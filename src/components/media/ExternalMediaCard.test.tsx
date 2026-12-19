@@ -41,6 +41,18 @@ function renderCard() {
 }
 
 describe('ExternalMediaCard loading contract', () => {
+  it('keeps Peavy’s original link available and loads the official player only on request', () => {
+    const peavy = EXTERNAL_CONTENT_ITEMS.find(candidate => candidate.id === 'peavy-cutter-teaching')
+    if (!peavy) throw new Error('Missing Peavy cutter media')
+    const { container } = render(<PipProvider><ExternalMediaCard item={peavy} /></PipProvider>)
+    expect(container.querySelector('iframe')).toBeNull()
+    expect(screen.getByRole('link', { name: /Original post/ })).toHaveAttribute('href', peavy.canonicalUrl)
+    fireEvent.click(screen.getByRole('button', { name: /Load from TikTok/ }))
+    const frame = container.querySelector('iframe')
+    expect(frame).toHaveAttribute('src', expect.stringContaining('https://www.tiktok.com/player/v1/7241251017742929198?'))
+    expect(frame).toHaveAttribute('src', expect.stringContaining('autoplay=0'))
+  })
+
   it('requires an explicit load even when the card enters the viewport', async () => {
     const { container } = renderCard()
     expect(container.querySelector('iframe')).toBeNull()
